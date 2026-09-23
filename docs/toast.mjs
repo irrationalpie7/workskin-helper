@@ -1,4 +1,5 @@
 import { marker } from "./marked.mjs";
+import { transform } from "./preprocess.mjs";
 const { Editor } = toastui;
 
 function div(entering, className) {
@@ -11,21 +12,8 @@ function div(entering, className) {
 }
 
 const phone = (node) => {
-  const [header, ...rest] = node.literal.trim().split("\n");
   // $$phone
-  // [pov: Character, Character Alias 1, Character Alias 2] [heading]
-  const regex = new RegExp("^\\[pov:(.*?)\\](?:\\s+\\[(.*?)\\])?$");
-  const match = regex.exec(header.trim());
-  const rawPOV = match
-    ? match[1].split(",").map((s) => s.replaceAll('"', "'").trim())
-    : [];
-  const rawHeader = match
-    ? (match[2] ?? "").trim()
-    : `Invalid header: '${header.trim()}'`;
-
-  const newLiteral = `[phoneHeader pov="${rawPOV.join(",")}"]${rawHeader}[/phoneHeader]\n\n${rest.join("\n")}`;
-
-  const html = marker.parse(newLiteral);
+  const html = marker.parse(transform(node.literal));
   const clean = DOMPurify.sanitize(html);
 
   return [
