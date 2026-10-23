@@ -1,0 +1,114 @@
+import type { Token, Lexer, TokenizerAndRendererExtension } from "marked";
+
+interface RawBlock {
+  attributes: Record<string, string>;
+  innerText: string;
+  rawText: string;
+}
+
+/* [chat pov="alias1" alias1="Name 1"] ... [/chat] */
+function captureBlock(tag: string, src: string): RawBlock | null {
+  if (!isValid(tag)) {
+    console.log(`Attempted to construct match for invalid tag: ${tag}`);
+    return null;
+  }
+  // Opening tag, with non-greedy attributes
+  const startRegex = new RegExp(`^\\[${tag}(|( .*?))\\]`);
+  const openTag = src.match(startRegex)?.[0];
+  if (!openTag) {
+    return null;
+  }
+  const attributes = parseAttributes(openTag);
+
+  const openingRegex = new RegExp(`\\[${tag}(|( .*?))\\]`);
+  const endingRegex = new RegExp(`\\[/${tag}\\]`);
+  function rawLength(src: string, offset: number, numOpen: number): number {
+    const remainder = src.slice(offset);
+    const nextStart = remainder.match(openingRegex);
+    const nextStartOffset =
+      nextStart?.index === undefined
+        ? Number.POSITIVE_INFINITY
+        : offset + nextStart.index + nextStart[0].length;
+    const end = remainder.match(endingRegex);
+    const nextEndOffset =
+      end?.index === undefined ? -1 : offset + end.index + end[0].length;
+    if (nextEndOffset < 0) {
+      console.log(`missing end tag! ([/${tag}])`);
+      return -1;
+    }
+    if (nextStartOffset < nextEndOffset) {
+      return rawLength(src, nextStartOffset, numOpen + 1);
+    }
+    if (numOpen > 1) {
+      return rawLength(src, nextEndOffset, numOpen - 1);
+    }
+    return nextEndOffset;
+  }
+  const rawTextLength = rawLength(src, openTag.length, 1);
+  if (rawTextLength < 0) {
+    return null;
+  }
+  return {
+    attributes,
+    rawText: src.slice(0, rawTextLength),
+    innerText: src.slice(openTag.length, rawTextLength - tag.length - 3),
+  };
+}
+
+function isValid(tag: string) {
+  const validTagRule = /^[a-zA-Z]+$/;
+  const match = validTagRule.exec(tag);
+  return !!match;
+}
+
+function parseAttributes(openingTag: string): Record<string, string> {
+  const attrs: Record<string, string> = {};
+  // quotes can't contain " (non-greedy)
+  const attrRegex = /\s([a-zA-Z0-9_]*)="(.*?)"/gs;
+  let match: RegExpExecArray | null;
+  while ((match = attrRegex.exec(openingTag)) !== null) {
+    attrs[match[1]!] = match[2]!;
+  }
+  return attrs;
+}
+
+export function customBlock(
+  blockName: string,
+  lex?: (src: string, lexer: Lexer) => Token[],
+): TokenizerAndRendererExtension {
+  if (!isValid(blockName)) {
+    throw new Error(`Invalid block name: ${blockName}`);
+  }
+  return {
+    name: blockName,
+    level: "block",
+    start(src: string) {
+      return src.match(new RegExp(`\\[${blockName}[ \]]`, "i"))?.index;
+    },
+    tokenizer(src: string) {
+      const rawBlock = captureBlock(blockName, src);
+      if (!rawBlock) {
+        return undefined;
+      }
+      const { rawText, attributes, innerText } = rawBlock;
+      const token: Token = {
+        // Additional custom properties
+        ...attributes,
+        // Overwrite parsed attrs with required ones
+        text: innerText,
+        type: blockName,
+        raw: rawText,
+      };
+      // process nested blocks
+      if (lex) {
+        token.tokens = lex(innerText, this.lexer);
+      } else {
+        token.tokens = this.lexer.blockTokens(token.text);
+      }
+      return token;
+    },
+    renderer(token) {
+      return `<div class="${blockName}">${this.parser.parse(token.tokens ?? [])}\n</div>\n`;
+    },
+  };
+}
