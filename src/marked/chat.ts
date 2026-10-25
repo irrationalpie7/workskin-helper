@@ -15,6 +15,17 @@ import {
   type TypedToken,
 } from "./customBlockHelpers";
 
+const who: RendererExtension = {
+  name: "who",
+  renderer(token) {
+    let br = "<br />";
+    if (token.solo) {
+      br = "";
+    }
+    return `<b class="${token.solo}">${this.parser.parseInline(token.tokens ?? [])}:</b>${br}`;
+  },
+};
+
 const message: RendererExtension = {
   name: "message",
   renderer(token) {
@@ -24,14 +35,19 @@ const message: RendererExtension = {
     const message = token as Message;
     const className =
       message.rawWho.toLocaleLowerCase() === "info" ? "info" : "message";
-    const who = message.who
-      ? this.parser.parseInline(message.who.tokens)
-      : message.rawWho;
-    // FIXME: "who" should be inside the first paragraph of
-    // `message.tokens`. OR if tokens is a block that can't
-    // be child of a paragraph, then the "who" should be in
-    // its own paragraph.
-    return `<div class="${className}"><b>${who}:</b><br />${this.parser.parse(message.tokens)}\n</div>\n`;
+    const para = message.tokens.find((p) => p.raw.trim());
+    if (para && para.type === "paragraph") {
+      para.tokens ||= [];
+      para.tokens.unshift(message.who!);
+    } else {
+      message.who!.solo = true;
+      message.tokens.unshift({
+        type: "paragraph",
+        raw: message.rawWho,
+        tokens: [message.who!],
+      });
+    }
+    return `<div class="${className}">${this.parser.parse(message.tokens)}\n</div>\n`;
   },
 };
 
@@ -81,13 +97,13 @@ function lookUpOrSetAlias(
     return;
   }
   if (metadata.alias[alias]) {
-    return metadata.alias[alias];
+    return { ...metadata.alias[alias] };
   }
   const normAlias = Object.keys(metadata.alias).find(
     (k) => k.toLocaleLowerCase() === alias.toLocaleLowerCase(),
   );
   if (normAlias && metadata.alias[normAlias]) {
-    return metadata.alias[normAlias];
+    return { ...metadata.alias[normAlias] };
   }
 
   // Create missing alias
@@ -374,6 +390,7 @@ const chat: MarkedExtension<"chat", Chat> = {
 
 export const chatExtensions: TokenizerAndRendererExtension[] = [
   message,
+  who,
   convertExtension(react),
   // we only want to detect chatMeta in certain circumstances
   { name: chatMeta.type, renderer: convertExtension(chatMeta).renderer },

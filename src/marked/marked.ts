@@ -63,7 +63,7 @@ marker.use(markedEmoji(options));
 marker.use({ extensions: chatExtensions });
 
 // FIXME: quick test
-const test = `[chatTwo pov="a"]# accurate heading
+const test = `[chatTwo]# accurate heading
 
 pov:a
 a:Alabama
@@ -80,13 +80,13 @@ a: sldkjfdlj
 - sldkjfdlk
 - lskdjfls
 
-: sldkjfdlk [:red-heart: react]
+: sldkjfdlk [:heart: react]
 
 lsdkjfdsl
 
 [screenshot]
 
-[chatTwo pov="a"]# yolo
+[chatTwo]# yolo
 meta:
 pov:a
 
