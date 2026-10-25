@@ -1,13 +1,101 @@
-import type { Token, Lexer, TokenizerAndRendererExtension } from "marked";
+import type {
+  Token,
+  Lexer,
+  TokenizerAndRendererExtension,
+  Parser,
+  Tokens,
+  RendererExtension,
+  TokenizerExtension,
+} from "marked";
 
-interface RawBlock {
+export interface TypedToken<T extends string = string> {
+  [index: string]: unknown;
+  type: T;
+  raw: string;
+  tokens?: Token[];
+}
+
+/**
+ * Configuration for an extension which can construct and/or
+ * render a token of type T.
+ */
+export interface MarkedExtension<
+  Type extends string,
+  T extends TypedToken<Type> = TypedToken<Type>,
+> {
+  type: Type;
+  level: "block" | "inline";
+  start: (src: string) => number | void;
+  tokenizer: (src: string, lexer: Lexer, tokens: Token[]) => T | undefined;
+  renderer: (token: T, parser: Parser) => string | false | undefined;
+  childTokens?: string[];
+}
+
+export function convertExtension<
+  Type extends string,
+  T extends TypedToken<Type>,
+>({
+  type,
+  level,
+  start,
+  tokenizer,
+  renderer,
+  childTokens,
+}: MarkedExtension<Type, T>): TokenizerExtension & RendererExtension {
+  return {
+    name: type,
+    level,
+    start,
+    tokenizer(src, tokens) {
+      return tokenizer(src, this.lexer, tokens);
+    },
+    renderer(token) {
+      if (token.type !== type) {
+        return;
+      }
+      return renderer(token as T, this.parser);
+    },
+    childTokens,
+  };
+}
+
+export function capturePara(src: string, tokens: Token[]): string {
+  return src.split(/\n\s*\n/, 1)[0]!;
+}
+
+export function captureSkip(
+  src: string,
+  tokens: Token[],
+  raw = src.split("\n", 1)[0],
+): string {
+  if (!raw) {
+    return src;
+  }
+  tokens.push({ type: "skip", raw });
+  return src.substring(raw.length);
+}
+
+export function captureSpace(src: string, tokens: Token[]): string {
+  const spaceMatch = src.match(/^(\s*\n)+/);
+  if (!spaceMatch) {
+    return src;
+  }
+  const space: Tokens.Space = {
+    type: "space",
+    raw: spaceMatch[0],
+  };
+  tokens.push(space);
+  return src.substring(space.raw.length);
+}
+
+export interface RawBlock {
   attributes: Record<string, string>;
   innerText: string;
   rawText: string;
 }
 
 /* [chat pov="alias1" alias1="Name 1"] ... [/chat] */
-function captureBlock(tag: string, src: string): RawBlock | null {
+export function captureBlock(tag: string, src: string): RawBlock | null {
   if (!isValid(tag)) {
     console.log(`Attempted to construct match for invalid tag: ${tag}`);
     return null;
@@ -55,10 +143,19 @@ function captureBlock(tag: string, src: string): RawBlock | null {
   };
 }
 
-function isValid(tag: string) {
-  const validTagRule = /^[a-zA-Z]+$/;
+function isValid(tag: string): boolean {
+  const validTagRule = /^[a-z]+$/i;
   const match = validTagRule.exec(tag);
   return !!match;
+}
+
+export function possibleTag(test: string): string | null {
+  const validTagOpener = /^\[([a-z]+)(| .*?)\]/i;
+  const match = test.match(validTagOpener);
+  if (!match) {
+    return null;
+  }
+  return match[1]!;
 }
 
 function parseAttributes(openingTag: string): Record<string, string> {
@@ -72,10 +169,17 @@ function parseAttributes(openingTag: string): Record<string, string> {
   return attrs;
 }
 
-export function customBlock(
-  blockName: string,
-  lex?: (src: string, lexer: Lexer) => Token[],
-): TokenizerAndRendererExtension {
+interface CustomBlockOptions {
+  blockName: string;
+  lex?: (src: string, lexer: Lexer) => Token[];
+  renderWrapper?: { start: string; end: string };
+}
+
+export function customBlock({
+  blockName,
+  lex,
+  renderWrapper = { start: `<div class="${blockName}">`, end: "</div>" },
+}: CustomBlockOptions): TokenizerAndRendererExtension {
   if (!isValid(blockName)) {
     throw new Error(`Invalid block name: ${blockName}`);
   }
@@ -108,7 +212,19 @@ export function customBlock(
       return token;
     },
     renderer(token) {
-      return `<div class="${blockName}">${this.parser.parse(token.tokens ?? [])}\n</div>\n`;
+      return `${renderWrapper.start}${this.parser.parse(token.tokens ?? [])}\n${renderWrapper.end}\n`;
     },
   };
 }
+
+export const skip: RendererExtension = {
+  name: "skip",
+  renderer: () => "",
+};
+
+export const genericBlock: RendererExtension = {
+  name: "genericBlock",
+  renderer(token) {
+    this.parser.parse(token.tokens ?? []);
+  },
+};

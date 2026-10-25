@@ -3,8 +3,8 @@ import { markedEmoji } from "marked-emoji";
 
 import type { Token, Lexer } from "marked";
 import { EMOJI } from "./emoji";
-import { customBlock } from "./customBlockHelpers";
-import { message, info, react } from "./chat";
+import { customBlock, genericBlock, skip } from "./customBlockHelpers";
+import { chatExtensions } from "./chat";
 
 /* see https://marked.js.org/using_pro#extensions */
 
@@ -39,7 +39,20 @@ function dummyProcess(src: string, lexer: Lexer): Token[] {
 }
 
 export const marker = new Marked({
-  extensions: [customBlock("chat", dummyProcess), message, info, react],
+  silent: true,
+  extensions: [
+    skip,
+    genericBlock,
+    customBlock({ blockName: "chatTwo" /*lex: dummyProcess*/ }),
+    customBlock({
+      blockName: "screenshot",
+      renderWrapper: {
+        start:
+          '<figure class="screenshot"><figcaption><b>Screenshot:</b></figcaption><blockquote>',
+        end: "</blockquote></figure>",
+      },
+    }),
+  ],
 });
 
 const options = {
@@ -47,9 +60,14 @@ const options = {
   renderer: (token: { emoji: string }) => token.emoji,
 };
 marker.use(markedEmoji(options));
+marker.use({ extensions: chatExtensions });
 
 // FIXME: quick test
-const test = `[chat pov="a"]# accurate heading
+const test = `[chatTwo pov="a"]# accurate heading
+
+pov:a
+a:Alabama
+b:Bureaucracy
 
 info: lsdkfldj
 
@@ -62,19 +80,24 @@ a: sldkjfdlj
 - sldkjfdlk
 - lskdjfls
 
-sldkjfdlk [:red-heart: react]
+: sldkjfdlk [:red-heart: react]
 
 lsdkjfdsl
 
-screenshot:
+[screenshot]
 
-[chat pov="a"]
+[chatTwo pov="a"]# yolo
+meta:
+pov:a
+
 mwahahahah
-[/chat]
+[/chatTwo]
+
+[/screenshot]
 
 b: lskjfldskfjd
 
-[pov: b] [heading goodbye]
+:[pov: b] [heading goodbye]
 
 info: lsdkfldj
 
@@ -87,7 +110,7 @@ hi code
 \`\`\`
 
 b: pov
-[/chat]`;
-console.log("Parsing test:");
-console.log(test);
+[/chatTwo]`;
+// console.log("Parsing test:");
+// console.log(test);
 console.log(marker.parse(test));
