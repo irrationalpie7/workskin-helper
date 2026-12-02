@@ -1,8 +1,4 @@
-import type {
-  Token,
-  Lexer,
-  TokenizerAndRendererExtension,
-} from "marked";
+import type { Token, Lexer, TokenizerAndRendererExtension } from "marked";
 
 export interface RawBlock {
   attributes: Record<string, string>;
@@ -128,7 +124,7 @@ export function customBlock({
       return token;
     },
     renderer(token) {
-      return `${renderWrapper.start}${this.parser.parse(token.tokens ?? [])}\n${renderWrapper.end}\n`;
+      return `${renderWrapper.start}${this.parser.parse(token.tokens ?? [])}${renderWrapper.end}\n`;
     },
   };
 }

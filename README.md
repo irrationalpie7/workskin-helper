@@ -1,6 +1,8 @@
 # Workskin Helper
 
-To run: `tsx src/marked/marked.ts`
+To run: `tsx src/marked/marked.ts > blah.html`
+
+To test: `npm test`
 
 Setup thoughts per workskin:
 

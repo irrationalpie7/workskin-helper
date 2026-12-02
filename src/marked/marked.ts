@@ -36,8 +36,8 @@ function setUpParser(): Marked<string, string> {
         blockName: "screenshot",
         renderWrapper: {
           start:
-            '<figure class="screenshot"><figcaption><b>Screenshot:</b></figcaption><blockquote>',
-          end: "</blockquote></figure>",
+            '<figure class="screenshot">\n  <figcaption><b>Screenshot:</b></figcaption>\n  <blockquote>\n',
+          end: "  </blockquote>\n</figure>",
         },
       }),
     ],

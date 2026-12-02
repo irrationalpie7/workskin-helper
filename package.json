@@ -5,7 +5,7 @@
     "main": "index.ts",
     "type": "module",
     "scripts": {
-        "test": "test"
+        "test": "vitest"
     },
     "author": "irrationalpie7",
     "homepage": "https://github.com/irrationalpie7/workskin-helper#README.md",
@@ -15,6 +15,10 @@
     },
     "devDependencies": {
         "@types/node": "^26.3.0",
-        "typescript": "^7.0.2"
+        "typescript": "^7.0.2",
+        "vitest": "^5.1.2"
+    },
+    "engines": {
+        "node": ">=22.12"
     }
 }

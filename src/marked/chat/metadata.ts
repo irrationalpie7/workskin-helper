@@ -160,15 +160,15 @@ export const chatMeta: MarkedExtension<"chatMeta", ChatMeta> = {
   },
   renderer: (token, parser) => {
     const row = (prop: string, value: Token[] | undefined) =>
-      `  <tr><td>${prop}</td><td>${value ? parser.parseInline(value) : "`none`"}</td></tr>`;
-    let table = `<table class="debug" style="border:2px solid black;"><thead><tr><th scope="col">Property</th><th scope="col">Value</th></tr></thead><tbody>\n`;
+      `    <tr><td>${prop}</td><td>${value ? parser.parseInline(value) : "`none`"}</td></tr>\n`;
+    let table = `<table class="debug" style="border:2px solid black;">\n  <thead>\n    <tr><th scope="col">Property</th><th scope="col">Value</th></tr>\n  </thead>\n  <tbody>\n`;
     table += row("type", token.typeTokens);
     table += row("pov", token.povTokens);
     const metadata = token.metadata as Metadata;
     table += Object.entries(metadata.alias)
       .map(([alias, token]) => row(alias, token.tokens))
       .join("");
-    table += `</tbody></table>`;
+    table += `  </tbody>\n</table>\n`;
 
     if (metadata.errors.length === 0) {
       return table;

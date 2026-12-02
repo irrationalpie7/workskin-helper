@@ -90,7 +90,7 @@ export const message: RendererExtension = {
     if (message.who.color) {
       classList.push(message.who.color);
     }
-    const x = `<${tagType} class="${classList.join(" ")}">${this.parser.parse(message.tokens)}\n</${tagType}>\n`;
+    const x = `<${tagType} class="${classList.join(" ")}">${this.parser.parse(message.tokens)}</${tagType}>\n`;
     if (message.reply) {
       // console.error(JSON.stringify(message.reply, null, 2));
       // console.error(x);
