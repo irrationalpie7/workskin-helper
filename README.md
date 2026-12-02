@@ -1,6 +1,8 @@
 # Workskin Helper
 
-To run: `tsx src/marked/marked.ts > blah.html`
+To run: `tsx src/index.ts`
+
+This will update `example/example.html`
 
 To test: `npm test`
 
