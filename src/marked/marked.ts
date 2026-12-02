@@ -3,13 +3,8 @@ import { markedEmoji } from "marked-emoji";
 
 import type { Token, Lexer } from "marked";
 import { EMOJI } from "./emoji";
-import {
-  customBlock,
-  genericTag,
-  printToken,
-  raw,
-  skip,
-} from "./customBlockHelpers";
+import { customBlock } from "./customBlockHelpers";
+import { genericTag, printToken, raw, skip } from "./helpers";
 import { chatExtensions } from "./chat";
 
 /* see https://marked.js.org/using_pro#extensions */
@@ -25,30 +20,48 @@ function dummyProcess(src: string, lexer: Lexer): Token[] {
   return tokens;
 }
 
-export const marker = new Marked({
-  silent: true,
-  extensions: [
-    skip,
-    raw,
-    genericTag,
-    customBlock({ blockName: "chatTwo" /*lex: dummyProcess*/ }),
-    customBlock({
-      blockName: "screenshot",
-      renderWrapper: {
-        start:
-          '<figure class="screenshot"><figcaption><b>Screenshot:</b></figcaption><blockquote>',
-        end: "</blockquote></figure>",
-      },
-    }),
-  ],
-});
+let parser: Marked<string, string> | undefined;
+function setUpParser(): Marked<string, string> {
+  if (parser) {
+    return parser;
+  }
+  const marker = new Marked({
+    silent: true,
+    extensions: [
+      skip,
+      raw,
+      genericTag,
+      customBlock({ blockName: "chatTwo" /*lex: dummyProcess*/ }),
+      customBlock({
+        blockName: "screenshot",
+        renderWrapper: {
+          start:
+            '<figure class="screenshot"><figcaption><b>Screenshot:</b></figcaption><blockquote>',
+          end: "</blockquote></figure>",
+        },
+      }),
+    ],
+  });
 
-const options = {
-  emojis: EMOJI,
-  renderer: (token: { emoji: string }) => token.emoji,
-};
-marker.use(markedEmoji(options));
-marker.use({ extensions: chatExtensions });
+  const options = {
+    emojis: EMOJI,
+    renderer: (token: { emoji: string }) => token.emoji,
+  };
+  marker.use(markedEmoji(options));
+  marker.use({ extensions: chatExtensions });
+
+  parser = marker;
+  return marker;
+}
+
+export async function parse(text: string): Promise<string> {
+  const p = setUpParser().parse(text);
+  if (typeof p === "string") {
+    return p;
+  }
+  // fixme: await?
+  return p;
+}
 
 // FIXME: quick test
 const test = `[chatTwo]# accurate heading
@@ -104,4 +117,4 @@ b: not inside the chat because the hrule split it off
 [/chatTwo]`;
 // console.log("Parsing test:");
 // console.log(test);
-console.log(marker.parse(test));
+console.log(await parse(test));

@@ -1,0 +1,20 @@
+{
+    "name": "workskin-helper",
+    "version": "0.1.0",
+    "description": "format md-ish to html + css",
+    "main": "index.ts",
+    "type": "module",
+    "scripts": {
+        "test": "test"
+    },
+    "author": "irrationalpie7",
+    "homepage": "https://github.com/irrationalpie7/workskin-helper#README.md",
+    "dependencies": {
+        "marked": "^18.0.14",
+        "marked-emoji": "^3.0.0"
+    },
+    "devDependencies": {
+        "@types/node": "^26.3.0",
+        "typescript": "^7.0.2"
+    }
+}
