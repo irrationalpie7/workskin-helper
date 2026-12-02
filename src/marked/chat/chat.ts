@@ -60,7 +60,8 @@ export const chat: MarkedExtension<"chat", Chat> = {
     const header: Tokens.Heading = {
       type: "heading",
       raw: headerMatch[0],
-      depth: headerMatch[1]?.length ?? 0,
+      // FIXME: max, or some other function? maybe walk the chats later to ensure validity?
+      depth: Math.max(headerMatch[1]?.length ?? 1, 3),
       text: headerMatch[2]!,
       tokens: [],
     };
@@ -148,7 +149,6 @@ export const chat: MarkedExtension<"chat", Chat> = {
     const messagesById = Object.fromEntries(
       messages.filter((m) => !!m.replyId).map((m) => [m.replyId!, m]),
     );
-    // console.error(JSON.stringify(messagesById, null, 2));
     if (messages.length === 0) {
       // No senders, so none skipped
       return chat;

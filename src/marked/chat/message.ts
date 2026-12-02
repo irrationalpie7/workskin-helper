@@ -83,9 +83,13 @@ export const message: RendererExtension = {
     // Pick outer tag and classes based on whether the message is a reply,
     // whose pov it is, and what color the message should be.
     const tagType = message.asReply ? "blockquote" : "div";
-    const classList = [message.who.isPov ? "pov" : "non-pov"];
+    const classList = [];
     if (message.asReply) {
       classList.push("reply");
+      // If we use .pov/.non-pov, we apply extra rules we don't want
+      classList.push(message.who.isPov ? "pov-color" : "non-pov-color");
+    } else {
+      classList.push(message.who.isPov ? "pov" : "non-pov");
     }
     if (message.who.color) {
       classList.push(message.who.color);
