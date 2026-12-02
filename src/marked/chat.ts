@@ -6,23 +6,28 @@ import type {
   Lexer,
 } from "marked";
 import {
-  capturePara,
+  peekPara,
   captureBlock,
   captureSpace,
   convertExtension,
   possibleTag,
+  printToken,
   type MarkedExtension,
   type TypedToken,
+  tagToken,
 } from "./customBlockHelpers";
+
+interface Who extends Required<TypedToken<"who">> {
+  color?: string;
+  display?: string;
+  inner?: boolean;
+  isPov?: boolean;
+}
 
 const who: RendererExtension = {
   name: "who",
   renderer(token) {
-    let br = "<br />";
-    if (token.solo) {
-      br = "";
-    }
-    return `<b class="${token.solo}">${this.parser.parseInline(token.tokens ?? [])}:</b>${br}`;
+    return `<strong class="${token.inner ? "inner " : ""} who">${this.parser.parseInline(token.tokens ?? [])}</strong>`;
   },
 };
 
@@ -32,22 +37,75 @@ const message: RendererExtension = {
     if (token.type !== "message") {
       throw new Error("what the hell?");
     }
-    const message = token as Message;
-    const className =
-      message.rawWho.toLocaleLowerCase() === "info" ? "info" : "message";
-    const para = message.tokens.find((p) => p.raw.trim());
-    if (para && para.type === "paragraph") {
-      para.tokens ||= [];
-      para.tokens.unshift(message.who!);
-    } else {
-      message.who!.solo = true;
-      message.tokens.unshift({
-        type: "paragraph",
-        raw: message.rawWho,
-        tokens: [message.who!],
+    const message = token as Message & { who: Who };
+
+    if (message.rawWho.toLocaleLowerCase() === "info") {
+      return `<div class="info">${this.parser.parse(message.tokens)}\n</div>\n`;
+    }
+
+    const whoTokens: Token[] = [message.who];
+    if (message.asReply) {
+      whoTokens.unshift({
+        type: "raw",
+        raw: '<span class="hiddeninfo hidden">Replying to </span><span class="decorative">⤷ </span>',
       });
     }
-    return `<div class="${className}">${this.parser.parse(message.tokens)}\n</div>\n`;
+
+    // Figure out whether "who" should be part of an existing paragraph,
+    // or a new paragraph.
+    const empty = new Set(["space", "skip", "br"]);
+    const paraIndex = message.tokens.findIndex((p) => !empty.has(p.type));
+    const para = message.tokens[paraIndex];
+    const whoPara =
+      para && para.type === "paragraph" && !message.reply
+        ? (() => {
+            para.tokens = [
+              ...whoTokens,
+              { type: "raw", raw: '<br class="decorative"/>' },
+              tagToken({ tag: "span", class: "text", tokens: para.tokens }),
+            ];
+            // remove the "who paragraph" from the core message tokens
+            // (we'll add it back in a minute)
+            message.tokens.splice(0, paraIndex + 1);
+            return para;
+          })()
+        : tagToken({ tag: "p", tokens: whoTokens });
+
+    // If there's anything after the "who paragraph", make sure that gets wrapped
+    // in <div class="text"> </div>
+    const nonEmpty = message.tokens.find((m) => !empty.has(m.type));
+    if (nonEmpty) {
+      message.tokens = [
+        whoPara,
+        tagToken({ tag: "div", class: "text", tokens: message.tokens }),
+      ];
+    } else {
+      message.tokens.unshift(whoPara);
+    }
+
+    // Include the reply in the tokens.
+    if (message.reply) {
+      message.tokens.splice(1, 0, message.reply);
+      // console.error(JSON.stringify(message.reply.tokens, null, 2));
+      // console.error(this.parser.parse([message.reply]));
+    }
+
+    // Pick outer tag and classes based on whether the message is a reply,
+    // whose pov it is, and what color the message should be.
+    const tagType = message.asReply ? "blockquote" : "div";
+    const classList = [message.who.isPov ? "pov" : "non-pov"];
+    if (message.asReply) {
+      classList.push("reply");
+    }
+    if (message.who.color) {
+      classList.push(message.who.color);
+    }
+    const x = `<${tagType} class="${classList.join(" ")}">${this.parser.parse(message.tokens)}\n</${tagType}>\n`;
+    if (message.reply) {
+      // console.error(JSON.stringify(message.reply, null, 2));
+      // console.error(x);
+    }
+    return x;
   },
 };
 
@@ -65,7 +123,6 @@ const react: MarkedExtension<"react"> = {
     const token: TypedToken<"react"> = {
       type: "react",
       raw,
-      text: inner.trim(),
       tokens: [],
     };
     lexer.inline(inner.trim(), token.tokens);
@@ -78,7 +135,7 @@ const react: MarkedExtension<"react"> = {
 interface Metadata {
   type: "all" | "group" | "private";
   pov: string;
-  alias: Record<string, Required<TypedToken<"who">>>;
+  alias: Record<string, Who>;
   errors: string[];
 }
 
@@ -92,7 +149,7 @@ function lookUpOrSetAlias(
   metadata: Metadata,
   alias: string,
   lexer: Lexer,
-): Required<TypedToken<"who">> | undefined {
+): Who | undefined {
   if (!alias) {
     return;
   }
@@ -107,7 +164,7 @@ function lookUpOrSetAlias(
   }
 
   // Create missing alias
-  const token: Required<TypedToken<"who">> = {
+  const token: Who = {
     raw: alias,
     type: "who",
     tokens: [],
@@ -127,7 +184,7 @@ const chatMeta: MarkedExtension<"chatMeta", ChatMeta> = {
   tokenizer: (src, lexer) => {
     const tokens: Token[] = [];
     src = captureSpace(src, tokens);
-    src = capturePara(src, tokens);
+    src = peekPara(src);
     const firstLine = src.split("\n", 1)[0]!;
     if (!metadataStart.test(firstLine)) {
       return;
@@ -175,12 +232,15 @@ const chatMeta: MarkedExtension<"chatMeta", ChatMeta> = {
       }
       const validType = new Set(["group", "all", "private"]);
       if (normalizedProp === "type") {
-        if (metadata.type && metadata.type !== value.toLocaleLowerCase()) {
-          metadata.errors.push(`duplicate 'type' value: '${value}'`);
+        const newType = value.toLocaleLowerCase();
+        if (metadata.type && metadata.type !== newType) {
+          metadata.errors.push(
+            `conflicting 'type' values: '${metadata.type}' and '${value}'`,
+          );
           continue;
         }
-        if (validType.has(value.toLocaleLowerCase())) {
-          metadata.type = value.toLocaleLowerCase() as Metadata["type"];
+        if (validType.has(newType)) {
+          metadata.type = newType as Metadata["type"];
           continue;
         }
         metadata.errors.push(`invalid 'type' value: '${value}'`);
@@ -201,7 +261,13 @@ const chatMeta: MarkedExtension<"chatMeta", ChatMeta> = {
         );
         continue;
       }
-      metadata.alias[prop] = { raw: value, type: "who", tokens: [] };
+      // detect optional color
+      const splitIndex = value.indexOf(":");
+      const color =
+        splitIndex > 0 ? value.substring(0, splitIndex).trim() : undefined;
+      const who =
+        splitIndex >= 0 ? value.substring(splitIndex + 1).trim() : value;
+      metadata.alias[prop] = { raw: who, type: "who", tokens: [], color };
     }
     if (!metadata.type) {
       // default value (we don't set this at the beginning, so that we can detect faulty metadata)
@@ -217,7 +283,23 @@ const chatMeta: MarkedExtension<"chatMeta", ChatMeta> = {
       typeTokens: [],
       metadata: metadata,
     };
-    // Special case for 'info' "who"
+    // Special case for missing pov "who"
+    const pov = Object.entries(metadata.alias).find(
+      ([alias, who]) => alias === metadata.pov || who.raw === metadata.pov,
+    );
+    if (!pov) {
+      metadata.alias[metadata.pov] = {
+        raw: metadata.pov,
+        type: "who",
+        tokens: [],
+      };
+    } else {
+      metadata.pov = pov[0];
+    }
+    // Set "isPov" correctly
+    metadata.alias[metadata.pov]!.isPov = true;
+
+    // Special case for "info" who
     metadata.alias["info"] = { raw: "info", type: "who", tokens: [] };
     for (const token of Object.values(metadata.alias)) {
       lexer.inline(token.raw, token.tokens);
@@ -263,30 +345,25 @@ function toCssClass(text: string) {
 interface Chat extends TypedToken<"chat"> {
   metadata: Metadata;
   tokens: Token[];
+  header: Tokens.Heading;
 }
 
 interface Message extends TypedToken<"message"> {
-  who?: Required<TypedToken<"who">>;
+  who?: Who;
   rawWho: string;
+  replyId?: string;
+  reply?: Message;
   rawMessage: string;
   tokens: Token[];
+  asReply?: boolean;
 }
 
 const chat: MarkedExtension<"chat", Chat> = {
   type: "chat",
   level: "block",
   // header followed by metadata block:
-  start: (src) => src.match(/#+ .+?\n(\s*\n)*(meta|pov):/gi)?.index,
+  start: (src) => src.match(/#+ .+?\n(\s*\n)(meta|pov):/gi)?.index,
   tokenizer: (src, lexer) => {
-    const chat: Chat = {
-      type: "chat",
-      raw: src,
-      tokens: [],
-      // We'll set the metadata and messages later
-      metadata: undefined as unknown as Metadata,
-      messages: undefined as unknown as Message[],
-    };
-
     // extract header
     const headerMatch = src.match(/^(#+) (.*?)\n/);
     if (!headerMatch) {
@@ -301,7 +378,15 @@ const chat: MarkedExtension<"chat", Chat> = {
     };
     lexer.inline(header.text, header.tokens);
     src = src.substring(header.raw.length);
-    chat.tokens.push(header);
+
+    const chat: Chat = {
+      type: "chat",
+      raw: src,
+      tokens: [],
+      // We'll set the metadata and messages later
+      metadata: undefined as unknown as Metadata,
+      header,
+    };
     src = captureSpace(src, chat.tokens);
 
     // extract metadata
@@ -321,12 +406,21 @@ const chat: MarkedExtension<"chat", Chat> = {
     src = src.substring(metadataToken.raw.length);
     src = captureSpace(src, chat.tokens);
 
-    // Detect the chat's messages (info lines are treated as messages sent by "info" for now)
+    // Detect the chat's messages (info lines are treated as messages sent by "info" alias for now)
     while (src.trim()) {
       src = captureSpace(src, chat.tokens);
-      const l = capturePara(src, chat.tokens);
-      const whoPlus = l.match(/^.*?:\s*/)?.[0] ?? "";
-      const who = whoPlus.split(":", 1)[0]!.trim();
+      const l = peekPara(src);
+      // Break from chat if we encounter a simple hrule
+      if (l.trim().match(/^---+$/) || l.trim().match(/^===+$/)) {
+        break;
+      }
+      // who[id]:
+      const whoMatch = l.match(
+        /^((?<who>[^:]*?)(\[(?<replyId>.*?)\])?:)?(\s*\n)?/,
+      );
+      const who = whoMatch?.groups?.who ?? "";
+      const replyId = whoMatch?.groups?.replyId;
+      const whoPlus = whoMatch?.[0] ?? "";
       const remainder = l.substring(whoPlus.length);
       // check remainder!
       let messageText = remainder;
@@ -340,9 +434,11 @@ const chat: MarkedExtension<"chat", Chat> = {
           messageText = maybeBlock.rawText;
         }
       }
+      // console.error(`who: ${who}, replyId: ${replyId}`);
       const message: Message = {
         type: "message",
         rawWho: who,
+        replyId,
         rawMessage: messageText,
         raw: whoPlus + messageText,
         tokens: [],
@@ -361,11 +457,16 @@ const chat: MarkedExtension<"chat", Chat> = {
     const messages = chat.tokens.filter(
       (t): t is Message => t.type === "message",
     );
+    const messagesById = Object.fromEntries(
+      messages.filter((m) => !!m.replyId).map((m) => [m.replyId!, m]),
+    );
+    // console.error(JSON.stringify(messagesById, null, 2));
     if (messages.length === 0) {
+      // No senders, so none skipped
       return chat;
     }
     // Fill in skipped senders
-    let alias = undefined;
+    let alias: string | undefined = undefined;
     for (const message of messages) {
       alias = message.rawWho || alias || "_**MISSING SENDER**_";
       message.who = lookUpOrSetAlias(chat.metadata, alias, lexer);
@@ -376,15 +477,46 @@ const chat: MarkedExtension<"chat", Chat> = {
         lexer.blockTokens(message.rawMessage, message.tokens);
       }
     }
+    // Now that "who" exists, set up replies:
+    for (const message of messages) {
+      if (message.replyId && message.replyId.startsWith("reply-")) {
+        const reply = messagesById[message.replyId.substring("reply-".length)];
+        // If reply is undefined at this point, that means there's an invalid replyId
+        if (reply) {
+          message.reply = {
+            ...reply,
+            who: { ...reply.who!, inner: true },
+            asReply: true,
+            tokens: [],
+          };
+          // queue reply for parsing
+          lexer.blockTokens(message.reply.rawMessage, message.reply.tokens);
+        }
+      }
+    }
     // skip messages with only "who" info
     chat.tokens
       .filter((t) => t.type === "message" && !t.rawMessage.trim())
       .forEach((t) => (t.type = "skip"));
-    chat.raw = chat.tokens.map((t) => t.raw).join("");
+    chat.raw = chat.header.raw + chat.tokens.map((t) => t.raw).join("");
+    // console.error(`'${JSON.stringify(chat.header, null, 2)}'`);
+    // console.error(`'${chat.raw}'`);
     return chat;
   },
   renderer: (token, parser) => {
-    return `<div class="chat">${parser.parse(token.tokens)}\n</div>\n`;
+    // FIXME: allow different heading depths
+    const header = tagToken({
+      tag: "h3",
+      class: "phoneheader",
+      tokens: [
+        {
+          type: "raw",
+          raw: '<span class="hiddeninfo">Chat with: </span>',
+        },
+        ...token.header.tokens,
+      ],
+    });
+    return `<div class="phone">\n  ${parser.parse([header])}\n  <div class="messages">\n${parser.parse(token.tokens)}\n  </div>\n</div>\n`;
   },
 };
 

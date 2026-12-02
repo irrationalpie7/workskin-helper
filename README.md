@@ -1,5 +1,7 @@
 # Workskin Helper
 
+To run: `tsx src/marked/marked.ts`
+
 Setup thoughts per workskin:
 
 - transformation rules

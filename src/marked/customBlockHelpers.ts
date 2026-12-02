@@ -9,7 +9,6 @@ import type {
 } from "marked";
 
 export interface TypedToken<T extends string = string> {
-  [index: string]: unknown;
   type: T;
   raw: string;
   tokens?: Token[];
@@ -59,7 +58,7 @@ export function convertExtension<
   };
 }
 
-export function capturePara(src: string, tokens: Token[]): string {
+export function peekPara(src: string): string {
   return src.split(/\n\s*\n/, 1)[0]!;
 }
 
@@ -75,8 +74,9 @@ export function captureSkip(
   return src.substring(raw.length);
 }
 
+/** Capture as many spaces as possible, ending in a newline */
 export function captureSpace(src: string, tokens: Token[]): string {
-  const spaceMatch = src.match(/^(\s*\n)+/);
+  const spaceMatch = src.match(/^\s*\n/);
   if (!spaceMatch) {
     return src;
   }
@@ -222,9 +222,52 @@ export const skip: RendererExtension = {
   renderer: () => "",
 };
 
-export const genericBlock: RendererExtension = {
-  name: "genericBlock",
+export const raw: RendererExtension = {
+  name: "raw",
+  renderer: (token) => token.raw,
+};
+
+export interface Tag extends TypedToken<"genericTag"> {
+  tag: string;
+  class?: string;
+}
+
+export function tagToken(token: Partial<Tag>): Tag {
+  return {
+    ...token,
+    tag: token.tag ?? "div",
+    raw: token.raw ?? "",
+    tokens: token.tokens ?? [],
+    type: "genericTag",
+  };
+}
+
+export const genericTag: RendererExtension = {
+  name: "genericTag",
   renderer(token) {
-    this.parser.parse(token.tokens ?? []);
+    const className = token.class ? ` class="${token.class}"` : "";
+    return `<${token.tag}${className}>${this.parser.parse(token.tokens ?? [])}</${token.tag}>`;
   },
 };
+
+export function printToken(token: Token | undefined): string {
+  if (!token) {
+    return "`undefined {}`";
+  }
+  const type = token.type.substring(0, 4);
+  // @ts-expect-error Token.Br doesn't have tokens
+  const tokens: Token[] = token.tokens ?? [];
+
+  if ((tokens ?? []).length > 0) {
+    return `${type} { rawLength: ${token.raw.length}, tokens: [${(tokens ?? [])
+      .map((t: Token) => t.type)
+      .join(", ")}] }`;
+  }
+  const rawIsh = token.raw.trim().replaceAll("\n", " / ");
+  const truncAmt = 20;
+  const trunc =
+    rawIsh.length < truncAmt + 3
+      ? rawIsh
+      : `${rawIsh.substring(0, truncAmt)}...`;
+  return `${type} { rawLength: ${token.raw.length}, raw: "${trunc}" }`;
+}

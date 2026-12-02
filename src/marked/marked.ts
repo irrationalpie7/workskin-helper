@@ -3,29 +3,16 @@ import { markedEmoji } from "marked-emoji";
 
 import type { Token, Lexer } from "marked";
 import { EMOJI } from "./emoji";
-import { customBlock, genericBlock, skip } from "./customBlockHelpers";
+import {
+  customBlock,
+  genericTag,
+  printToken,
+  raw,
+  skip,
+} from "./customBlockHelpers";
 import { chatExtensions } from "./chat";
 
 /* see https://marked.js.org/using_pro#extensions */
-
-function printToken(token: Token): string {
-  const type = token.type.substring(0, 4);
-  // @ts-expect-error Token.Br doesn't have tokens
-  const tokens: Token[] = token.tokens ?? [];
-
-  if ((tokens ?? []).length > 0) {
-    return `${type} { rawLength: ${token.raw.length}, tokens: [${(tokens ?? [])
-      .map((t: Token) => t.type)
-      .join(", ")}] }`;
-  }
-  const rawIsh = token.raw.trim().replaceAll("\n", " / ");
-  const truncAmt = 20;
-  const trunc =
-    rawIsh.length < truncAmt + 3
-      ? rawIsh
-      : `${rawIsh.substring(0, truncAmt)}...`;
-  return `${type} { rawLength: ${token.raw.length}, raw: "${trunc}" }`;
-}
 
 function dummyProcess(src: string, lexer: Lexer): Token[] {
   const tokens = lexer.blockTokens(src);
@@ -42,7 +29,8 @@ export const marker = new Marked({
   silent: true,
   extensions: [
     skip,
-    genericBlock,
+    raw,
+    genericTag,
     customBlock({ blockName: "chatTwo" /*lex: dummyProcess*/ }),
     customBlock({
       blockName: "screenshot",
@@ -66,16 +54,16 @@ marker.use({ extensions: chatExtensions });
 const test = `[chatTwo]# accurate heading
 
 pov:a
-a:Alabama
-b:Bureaucracy
+a:Alice
+b:pink:Bob-bob-bob
 
 info: lsdkfldj
 
 a: lsdkjfdl pov
 
-b: lsdkjflkdj not pov
+b[23]: lsdkjflkdj not pov
 
-a: sldkjfdlj
+a[reply-23]: sldkjfdlj
 - sldkfjd
 - sldkjfdlk
 - lskdjfls
@@ -84,13 +72,13 @@ a: sldkjfdlj
 
 lsdkjfdsl
 
-[screenshot]
+[screenshot comment="formatting looks right with thing off, but tweak css"]
 
 [chatTwo]# yolo
 meta:
 pov:a
 
-mwahahahah
+mwahahahah-is-clearly-not-adding-up-right
 [/chatTwo]
 
 [/screenshot]
@@ -101,6 +89,7 @@ b: lskjfldskfjd
 
 info: lsdkfldj
 
+
 a: not-pov
 lakjdslfkdjlkjfdlkd
 
@@ -109,7 +98,9 @@ code hi
 hi code
 \`\`\`
 
-b: pov
+---
+
+b: not inside the chat because the hrule split it off
 [/chatTwo]`;
 // console.log("Parsing test:");
 // console.log(test);
