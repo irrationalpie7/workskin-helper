@@ -75,14 +75,24 @@ export const message: RendererExtension = {
         // because of augmentWhoPara, we know this is a Tag token
         const lastToken = whoPara.tokens![whoPara.tokens!.length - 1] as Tag;
         lastToken.tokens!.push(tagToken({ tag: "span", class: "triple-dots" }));
-        message.tokens = [whoPara];
+        // hiddeninfo
+        message.tokens = [
+          whoPara,
+          tagToken({
+            tag: "div",
+            class: "hiddeninfo",
+            tokens: message.tokens,
+          }),
+        ];
       } else {
-        const nextTokens = tagToken({
-          tag: "div",
-          class: "text",
-          tokens: message.tokens,
-        });
-        message.tokens = [whoPara, nextTokens];
+        message.tokens = [
+          whoPara,
+          tagToken({
+            tag: "div",
+            class: "text",
+            tokens: message.tokens,
+          }),
+        ];
       }
     } else {
       message.tokens.unshift(whoPara);
