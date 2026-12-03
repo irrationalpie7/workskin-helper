@@ -8,7 +8,7 @@
         "test": "vitest"
     },
     "author": "irrationalpie7",
-    "homepage": "https://github.com/irrationalpie7/workskin-helper#README.md",
+    "homepage": "https://github.com/irrationalpie7/workskin-helper#workskin-helper",
     "dependencies": {
         "marked": "^18.0.14",
         "marked-emoji": "^3.0.0"
