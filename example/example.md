@@ -4,18 +4,19 @@ pov:a
 a:Alice
 b:pink:Bob-bob-bob
 
-info: lsdkfldj
+info: lsdkfldj _really_
 
 a: lsdkjfdl pov
 
 b[23]: lsdkjflkdj not pov
 
-a[reply-23]: sldkjfdlj
+a[reply-23]: Sldkjfdlj okay but what if this message is longer? No even
+longer. No even longer? Like really long.
 - sldkfjd
 - sldkjfdlk
 - lskdjfls
 
-: sldkjfdlk [:heart: react]
+[reply-reply-23]: sldkjfdlk [:heart: react]
 
 lsdkjfdsl
 

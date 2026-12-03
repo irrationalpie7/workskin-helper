@@ -9,7 +9,7 @@ const HEADER = `<!doctype html>
     <title>Workskin preview</title>
   </head>
   <body>
-    <div id="workskin" class="dark">`;
+    <div id="workskin" class="light">`;
 const FOOTER = `
   </div></body>
 </html>`;

@@ -410,3 +410,11 @@
 #workskin .screenshot .phone {
   margin-block: 0;
 }
+
+/** Oh hmm this looks right with workskin on, but not with it off :/ 
+#workskin p:has(.text.first) + .text {
+  display: none;
+}*/
+#workskin .triple-dots::after {
+  content: "...";
+}

@@ -2,7 +2,13 @@ import { expect, test, describe } from "vitest";
 import { parse } from "./marked";
 import { chat } from "./chat/chat";
 
+// TODO: For each kind of test, verify that both block and inline
+// formatting are detected within it (as is relevant per each)
+
 /**
+ * Extract a matching substring by specifing a start and end
+ * string to match. This gives a better error message than
+ * comparing to a regex would.
  *
  * @param text The text to look for a match in
  * @param start The start text to match (inclusive)

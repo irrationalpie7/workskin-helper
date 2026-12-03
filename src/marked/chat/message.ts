@@ -1,5 +1,5 @@
 import type { RendererExtension, Token } from "marked";
-import { type TypedToken, tagToken } from "../helpers";
+import { type Tag, type TypedToken, tagToken } from "../helpers";
 import type { Who } from "./who";
 
 /** A single message + its metadata */
@@ -34,6 +34,8 @@ export const message: RendererExtension = {
 
     const whoTokens: Token[] = [message.who];
     if (message.asReply) {
+      message.reply = undefined;
+      // prepend
       whoTokens.unshift({
         type: "raw",
         raw: '<span class="hiddeninfo hidden">Replying to </span><span class="decorative">⤷ </span>',
@@ -45,30 +47,43 @@ export const message: RendererExtension = {
     const empty = new Set(["space", "skip", "br"]);
     const paraIndex = message.tokens.findIndex((p) => !empty.has(p.type));
     const para = message.tokens[paraIndex];
-    const whoPara =
-      // "if the message starts with a paragraph, and doesn't have a reply in the way"
-      para && para.type === "paragraph" && !message.reply
-        ? (() => {
-            para.tokens = [
-              ...whoTokens,
-              { type: "raw", raw: '<br class="decorative"/>' },
-              tagToken({ tag: "span", class: "text", tokens: para.tokens }),
-            ];
-            // remove the "who paragraph" from the core message tokens
-            // (we'll add it back in a minute)
-            message.tokens.splice(0, paraIndex + 1);
-            return para;
-          })()
-        : tagToken({ tag: "p", tokens: whoTokens });
+    // "if the message starts with a paragraph, and doesn't have a reply in the way"
+    const augmentWhoPara = para && para.type === "paragraph" && !message.reply;
+    const whoPara = augmentWhoPara
+      ? (() => {
+          para.tokens = [
+            ...whoTokens,
+            { type: "raw", raw: '<br class="decorative"/>' },
+            tagToken({
+              tag: "span",
+              class: "text",
+              tokens: para.tokens,
+            }),
+          ];
+          // remove the "who paragraph" from the core message tokens
+          // (we'll add it back in a minute)
+          message.tokens.splice(0, paraIndex + 1);
+          return para;
+        })()
+      : tagToken({ tag: "p", tokens: whoTokens });
 
     // If there's anything after the "who paragraph", make sure that gets wrapped
     // in <div class="text"> </div>
     const nonEmpty = message.tokens.find((m) => !empty.has(m.type));
     if (nonEmpty) {
-      message.tokens = [
-        whoPara,
-        tagToken({ tag: "div", class: "text", tokens: message.tokens }),
-      ];
+      if (message.asReply && augmentWhoPara) {
+        // because of augmentWhoPara, we know this is a Tag token
+        const lastToken = whoPara.tokens![whoPara.tokens!.length - 1] as Tag;
+        lastToken.tokens!.push(tagToken({ tag: "span", class: "triple-dots" }));
+        message.tokens = [whoPara];
+      } else {
+        const nextTokens = tagToken({
+          tag: "div",
+          class: "text",
+          tokens: message.tokens,
+        });
+        message.tokens = [whoPara, nextTokens];
+      }
     } else {
       message.tokens.unshift(whoPara);
     }
