@@ -2,24 +2,19 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <title>Markdown editor</title>
-    <!-- Toast editor style -->
-    <link
-      rel="stylesheet"
-      href="https://uicdn.toast.com/editor/latest/toastui-editor.min.css"
-    />
+    <title>Texts</title>
     <script
       src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.4.11/purify.min.js"
       integrity="sha512-vBe+8DnrK9HGgW5O2AOqY/sJxCkEXEilaOolPs6lx/dxgn9K7dJIsHCOYAJL9ZaqImJbeV9MQsLLaSToUWSCXQ=="
       crossorigin="anonymous"
       referrerpolicy="no-referrer"
     ></script>
-    <script src="https://uicdn.toast.com/editor/latest/toastui-editor-all.min.js"></script>
   </head>
   <body>
     <h1>Workskin editor</h1>
     <div id="exports"><button id="export">Export HTML</button></div>
-    <div id="editor"></div>
+    <label for="editor">Work editor</label>
+    <textarea id="editor"></textarea>
 
     <!-- Editor & export setup -->
     <script type="module">
