@@ -1,5 +1,13 @@
 # Workskin Helper
 
+Update in process: add deploy workflow + vite to bundle typescript. Refer
+to workspaces/vite-test/workskin-helper for original template
+
+I figure we can replace the "read from file" bs with two dist pages: one to do the thing, one that's just the static example page
+
+Do `npm run build` to build the `/dist` folder. Hopefully this will handle
+mapping and/or bundling dependencies?
+
 To run: `tsx src/index.ts`
 
 This will update `example/example.html`

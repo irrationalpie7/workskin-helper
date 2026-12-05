@@ -1,25 +1,29 @@
 {
     "name": "workskin-helper",
+    "private": true,
     "version": "0.1.0",
     "description": "format md-ish to html + css",
-    "main": "index.ts",
     "type": "module",
     "scripts": {
         "test": "vitest",
-        "build": "tsc --build tsconfig.json"
+        "dev": "vite",
+        "build": "tsc && vite build",
+        "preview": "vite preview"
     },
     "author": "irrationalpie7",
     "homepage": "https://github.com/irrationalpie7/workskin-helper#workskin-helper",
     "dependencies": {
+        "dompurify": "^3.5.1",
         "marked": "^18.0.14",
         "marked-emoji": "^3.0.0"
     },
     "devDependencies": {
         "@types/node": "^26.3.0",
-        "typescript": "^7.0.2",
+        "@vitejs/devtools": "^0.8.3",
+        "@vitejs/devtools-rolldown": "^0.8.3",
+        "@vitejs/devtools-vite": "^0.8.3",
+        "typescript": "~7.0.2",
+        "vite": "^8.4.0",
         "vitest": "^5.1.2"
-    },
-    "engines": {
-        "node": ">=22.12"
     }
 }

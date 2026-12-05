@@ -1,4 +1,4 @@
-import type { Lexer, Token } from "marked";
+import type { Token } from "marked";
 import {
   captureSpace,
   peekPara,

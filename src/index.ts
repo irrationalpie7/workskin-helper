@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from "fs";
+// import { readFileSync, writeFileSync } from "fs";
 import { parse } from "./marked/marked";
 
 const HEADER = `<!doctype html>
@@ -16,9 +16,10 @@ const FOOTER = `
 
 async function main() {
   const file = "example/example.md";
-  const raw = readFileSync(file, "utf8");
-  const out = await parse(raw);
-  writeFileSync("example/example.html", `${HEADER}${out}${FOOTER}`);
+  //const raw = readFileSync(file, "utf8");
+  const out = await parse(`${file}`); //raw);
+  /*writeFileSync*/
+  console.log("example/example.html", `${HEADER}${out}${FOOTER}`);
 }
 
 main();
