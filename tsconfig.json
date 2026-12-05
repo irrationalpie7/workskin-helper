@@ -1,5 +1,7 @@
 {
   "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "build",
     "types": ["node"],
     "esModuleInterop": true,
     "skipLibCheck": true,

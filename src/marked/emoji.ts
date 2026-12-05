@@ -1,3 +1,5 @@
+import type { MarkedEmojiOptions } from "marked-emoji";
+
 // From: https://www.geeksforgeeks.org/websites-apps/discord-emojis-list-copy-paste/
 // Array.from(document.querySelectorAll("tr"))
 //   .reduce(
@@ -107,7 +109,7 @@ discordEmojiList.forEach(([emojiName, emoji]) => {
 // console.log(standard_emoji.map((a) => `${a}`).join("\n"));
 // console.log(standard_emoji.map((a) => `"${a[2]}": "${a[3]}",`).join("\n"));
 
-export const EMOJI = {
+const EMOJI = {
   grinning_face: "😀",
   grinning: "😀",
   grinning_face_with_big_eyes: "😃",
@@ -2369,4 +2371,9 @@ export const EMOJI = {
   flag_england: "🏴󠁧󠁢󠁥󠁮󠁧󠁿",
   flag_scotland: "🏴󠁧󠁢󠁳󠁣󠁴󠁿",
   flag_wales: "🏴󠁧󠁢󠁷󠁬󠁳󠁿",
+};
+
+export const emojiOptions: MarkedEmojiOptions<string> = {
+  emojis: EMOJI,
+  renderer: (token) => token.emoji,
 };
