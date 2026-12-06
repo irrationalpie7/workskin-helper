@@ -387,8 +387,8 @@
   margin-inline: 0;
 }
 
-#workskin .text > ul,
-#workskin .text > ol {
+#workskin .text ul,
+#workskin .text ol {
   padding-inline-start: 1.4rem;
 }
 
