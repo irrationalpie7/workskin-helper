@@ -1,4 +1,4 @@
-[chatTwo]# accurate heading
+# accurate heading
 
 pov:a
 a:Alice
@@ -23,12 +23,11 @@ lsdkjfdsl
 
 [screenshot comment="formatting looks right with thing off, but tweak css"]
 
-[chatTwo]# yolo
+## yolo
 meta:
 pov:a
 
 mwahahahah-is-clearly-not-adding-up-right
-[/chatTwo]
 
 [/screenshot]
 
@@ -49,4 +48,3 @@ hi code
 ---
 
 b: not inside the chat because the hrule split it off
-[/chatTwo]
