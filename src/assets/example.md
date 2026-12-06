@@ -16,7 +16,6 @@ b[23]: I'm Bob
 
 a[reply-23]: What??? And what if this message is longer? No even
 longer. No even longer? Like really long.
-
 - and has a list
 - of things
 - that you list
@@ -37,7 +36,7 @@ Whoops this is what happens when there's no sender for the message
 
 [/screenshot]
 
-b: Now that's what I call rad (whoops, tried to use italics for "that's" and it broke everything 🙃
+b: Now that's what I call rad (whoops, tried to use italics for "that's" and it broke everything 🙃)
 
 ::) and I can also double-text, with an emoticon
 
