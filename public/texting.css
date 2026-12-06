@@ -418,3 +418,7 @@
 #workskin .triple-dots::after {
   content: "...";
 }
+
+pre {
+  white-space: pre-wrap;
+}

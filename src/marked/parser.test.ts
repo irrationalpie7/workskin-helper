@@ -1,5 +1,5 @@
 import { expect, test, describe } from "vitest";
-import { parse } from "./marked";
+import { parse } from "./parser";
 import { chat } from "./chat/chat";
 
 // TODO: For each kind of test, verify that both block and inline

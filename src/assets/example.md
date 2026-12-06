@@ -1,25 +1,30 @@
+Hi! This text is outside the chat, but will still get _italics_ and **bold** formatting after converting to html.
+
+---
+
 # accurate heading
 
 pov:a
 a:Alice
 b:pink:Bob-bob-bob
 
-info: lsdkfldj _really_
+info: **Time:** Too fucking early
 
-a: lsdkjfdl pov
+a: I'm Alice
 
-b[23]: lsdkjflkdj not pov
+b[23]: I'm Bob
 
-a[reply-23]: Sldkjfdlj okay but what if this message is longer? No even
+a[reply-23]: What??? And what if this message is longer? No even
 longer. No even longer? Like really long.
-- sldkfjd
-- sldkjfdlk
-- lskdjfls
-  - nested
 
-[reply-reply-23]: sldkjfdlk [:heart: react]
+- and has a list
+- of things
+- that you list
+  - and a sublist
 
-lsdkjfdsl
+[reply-reply-23]: that would be rad [:heart: react]
+
+This is still Alice btw, and I'm about to send a "screenshot" in my next message
 
 [screenshot]
 
@@ -28,24 +33,24 @@ lsdkjfdsl
 meta:
 pov:a
 
-mwahahahah-is-clearly-not-adding-up-right
+Whoops this is what happens when there's no sender for the message
 
 [/screenshot]
 
-b: lskjfldskfjd
+b: Now that's what I call rad (whoops, tried to use italics for "that's" and it broke everything 🙃
 
-:[pov: b] [heading goodbye]
+::) and I can also double-text, with an emoticon
 
-info: lsdkfldj
+info: **Info:** :cat::dog::heart:
 
-a: not-pov
-lakjdslfkdjlkjfdlkd
+a: This is indeed important info
 
 ```
-code hi
-hi code
+function foo() {
+  console.log('Now I'm a hacker');
+}
 ```
 
 ---
 
-b: not inside the chat because the hrule split it off
+b: The formatter no longer knows we wanted Bob to say this because we ended the section with a "---", which became a horizontal dividing line.
