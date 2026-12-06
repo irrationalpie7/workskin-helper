@@ -1,4 +1,4 @@
-import "./local.css";
+import "./style.css";
 import supercilousImg from "./assets/supercilious-wide.jpg";
 import exampleMd from "./assets/example.md?raw";
 import DOMPurify from "dompurify";
