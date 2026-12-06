@@ -21,9 +21,10 @@ longer. No even longer? Like really long.
 
 lsdkjfdsl
 
-[screenshot comment="formatting looks right with thing off, but tweak css"]
+[screenshot]
 
 ## yolo
+
 meta:
 pov:a
 
