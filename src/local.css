@@ -1,13 +1,35 @@
-/*
- * You don't want to copy any of this file into your workskin,
- * but it helps with previewing example.html locally.
- */
-#workskin {
+:root {
+  --text: #2a2a2a;
+  --bg: #fff;
+
+  --sans: system-ui, "Segoe UI", Roboto, sans-serif;
+  --heading: system-ui, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, Consolas, monospace;
+
+  color-scheme: light dark;
+  color: var(--text);
+  background: var(--bg);
   padding: 1rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --text: #eee;
+    --bg: #333;
+  }
+}
+
+#workskin {
   /* display: flex;
   flex-direction: row;
   align-items: start;
   flex-wrap: wrap; */
+}
+
+.raw-markdown {
+  font: var(--mono);
+  padding: 1rem;
+  border: 2px solid var(--text);
 }
 
 .debug {
