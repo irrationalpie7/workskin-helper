@@ -36,7 +36,7 @@ Whoops this is what happens when there's no sender for the message
 
 [/screenshot]
 
-b: Now that's what I call rad (whoops, tried to use italics for "that's" and it broke everything 🙃)
+b: Now *that's* what I call rad (yay italics in messages no longer borked 🎉)
 
 ::) and I can also double-text, with an emoticon
 

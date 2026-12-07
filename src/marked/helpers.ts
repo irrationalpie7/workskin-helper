@@ -98,7 +98,10 @@ export const raw: RendererExtension = {
 };
 
 export interface Tag extends TypedToken<"genericTag"> {
-  tag: string;
+  /* tagToken must be able to tell whether `tag` is an inline element */
+  tag: "p" | "div" | "span" | "h3";
+  /* whether the tag's tokens should be parsed as inline or block tokens */
+  inline: boolean;
   class?: string;
 }
 
@@ -109,6 +112,7 @@ export function tagToken(token: Partial<Tag>): Tag {
     raw: token.raw ?? "",
     tokens: token.tokens ?? [],
     type: "genericTag",
+    inline: token.tag === "span" || token.tag === "h3",
   };
 }
 
@@ -116,7 +120,7 @@ export const genericTag: RendererExtension = {
   name: "genericTag",
   renderer(token) {
     const className = token.class ? ` class="${token.class}"` : "";
-    return `<${token.tag}${className}>${this.parser.parse(token.tokens ?? [])}</${token.tag}>`;
+    return `<${token.tag}${className}>${token.inline ? this.parser.parseInline(token.tokens ?? []) : this.parser.parse(token.tokens ?? [])}</${token.tag}>`;
   },
 };
 
