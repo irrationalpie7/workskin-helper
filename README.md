@@ -8,9 +8,7 @@ I figure we can replace the "read from file" bs with two dist pages: one to do t
 Do `npm run build` to build the `/dist` folder. Hopefully this will handle
 mapping and/or bundling dependencies?
 
-To run: `tsx src/index.ts`
-
-This will update `example/example.html`
+To run: `npm run dev` and go to [http://localhost:5173/workskin-helper/](http://localhost:5173/workskin-helper/)
 
 To test: `npm test`
 
