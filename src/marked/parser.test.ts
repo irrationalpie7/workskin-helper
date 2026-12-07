@@ -156,5 +156,75 @@ describe(parse, () => {
         );
       });
     });
+
+    test("formats a header with inline formatting", async () => {
+      const rawChat =
+        "# chat *heading*\n" +
+        // metadata
+        "meta:\npov:a\na:Alice\n\n" +
+        // messages
+        "a: says hi\n\n";
+      const chat = await parse(rawChat);
+
+      // chat header, defaulting to h3
+      const header = extractMatch({
+        text: chat,
+        start: "<h3",
+        end: "</h3>",
+      });
+      expect(header).toBe(
+        '<h3 class="phoneheader"><span class="hiddeninfo">Chat with: </span>chat ' +
+          // This:
+          "<em>heading</em></h3>",
+      );
+    });
+
+    test("formats a message with inline formatting", async () => {
+      const rawChat =
+        "# chat heading\n" +
+        // metadata
+        "meta:\npov:a\na:Alice\n\n" +
+        // messages
+        "a: says *hi*\n\n";
+      const chat = await parse(rawChat);
+
+      // chat message, from pov character
+      const message = extractMatch({
+        text: chat,
+        start: '<div class="pov">',
+        end: "</div>",
+      });
+      // chat message: **Alice** <br> says hi
+      expect(message).toBe(
+        '<div class="pov"><p><strong class=" who">Alice</strong><br class="decorative"/><span class="text"> says ' +
+          // This:
+          "<em>hi</em>" +
+          "</span></p>\n</div>",
+      );
+    });
+
+    test("formats a display name inline formatting", async () => {
+      const rawChat =
+        "# chat heading\n" +
+        // metadata
+        "meta:\npov:a\na:*Alice*\n\n" +
+        // messages
+        "a: says hi\n\n";
+      const chat = await parse(rawChat);
+
+      // chat message, from pov character
+      const message = extractMatch({
+        text: chat,
+        start: '<div class="pov">',
+        end: "</div>",
+      });
+      // chat message: **Alice** <br> says hi
+      expect(message).toBe(
+        '<div class="pov"><p><strong class=" who">' +
+          // This:
+          "<em>Alice</em>" +
+          '</strong><br class="decorative"/><span class="text"> says hi</span></p>\n</div>',
+      );
+    });
   });
 });
