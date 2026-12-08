@@ -5,6 +5,7 @@ import exampleMd from "./assets/example.md?raw";
 import { parse } from "./marked/parser";
 import "./style.css";
 import supercilousImg from "./assets/supercilious-wide.jpg";
+import { Editor } from "./site/Editor";
 
 const plain = DOMPurify.sanitize(asRawMd(exampleMd));
 const fancy = DOMPurify.sanitize(await parse(exampleMd));
@@ -15,6 +16,7 @@ export function App() {
       <img src={supercilousImg} width="170" alt="A supercilious cat" />
       <h1>Workskin helper</h1>
       <Instructions />
+      <Editor />
       <section>
         <h2>Example text chat, as markdown</h2>
         <div
