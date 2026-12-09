@@ -1,5 +1,6 @@
 :root {
   --text: #2a2a2a;
+  --halfText: #2a2a2a80;
   --bg: #fff;
 
   --sans: system-ui, "Segoe UI", Roboto, sans-serif;
@@ -15,6 +16,7 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --text: #eee;
+  --halfText: #eee8;
     --bg: #333;
   }
 }
@@ -24,13 +26,43 @@
   flex-direction: row;
   align-items: start;
   flex-wrap: wrap; */
+  padding: 1rem;
+  border: 2px solid var(--text);
+  box-sizing: border-box;
+  margin-block: 1rem;
+}
+
+.mdxeditor-toolbar {
+  flex-wrap: wrap;
+}
+
+.mdxeditor {
+  border-radius: var(--radius-medium);
+  border: 2px solid var(--text);
+}
+
+.mdxeditor .mdxeditor-toolbar div[role="separator"] {
+  border-color: var(--halfText);
+  border-style: groove;
+  border-width: 1px;
+}
+
+.preview-button {
+  font-size: .9rem;
+}
+
+/* Hide checkbox list from toolbar, since it can't be handled by ao3 */
+.mdxeditor [aria-label="Check list"] {
+  display: none;
 }
 
 .raw-markdown {
-  font: var(--mono);
+  /* font: var(--mono); */
   padding: 1rem;
   border: 2px solid var(--text);
+  box-sizing: border-box;
 }
+
 
 .debug {
   display: none;

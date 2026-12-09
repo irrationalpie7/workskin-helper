@@ -100,7 +100,11 @@ export const chat: MarkedExtension<"chat", Chat> = {
       src = captureSpace(src, chat.tokens);
       const l = peekPara(src);
       // Break from chat if we encounter a simple hrule
-      if (l.trim().match(/^---+$/) || l.trim().match(/^===+$/)) {
+      if (
+        l.trim().match(/^---+$/) ||
+        l.trim().match(/^===+$/) ||
+        l.trim().match(/^[*][*][*]+$/)
+      ) {
         break;
       }
       // who[id]:

@@ -11,7 +11,6 @@ import {
   codeBlockPlugin,
   InsertCodeBlock,
   InsertTable,
-  searchPlugin,
   tablePlugin,
   thematicBreakPlugin,
   codeMirrorPlugin,
@@ -26,38 +25,79 @@ import {
   diffSourcePlugin,
   imagePlugin,
   linkDialogPlugin,
+  Separator,
 } from "@mdxeditor/editor";
 import { headingsPlugin } from "@mdxeditor/editor";
 import { languages } from "@codemirror/language-data";
 
 import "@mdxeditor/editor/style.css";
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import exampleMd from "../assets/example.md?raw";
+import { PreviewButton } from "./PreviewButton";
 
-export function Editor() {
+
+export function Editor({
+  formatPreview,
+}: {
+  formatPreview: (markdown: string) => void;
+}) {
   const ref = useRef<MDXEditorMethods>(null);
+
+  // Sync editor color scheme to prefers-color-scheme
+  const [schemeClassName, setSchemeClassName] = useState<string>(
+    window.matchMedia("(prefers-color-scheme: dark)").matches
+      ? "dark-theme"
+      : "",
+  );
+  useEffect(() => {
+    const handleSchemeChange = (e: MediaQueryListEvent) => {
+      setSchemeClassName(e.matches ? "dark-theme" : "");
+    };
+    window
+      .matchMedia("(prefers-color-scheme: dark)")
+      .addEventListener("change", handleSchemeChange);
+    return () => {
+      window
+        .matchMedia("(prefers-color-scheme: dark)")
+        .removeEventListener("change", handleSchemeChange);
+    };
+  });
+
   return (
     <MDXEditor
       ref={ref}
-      markdown="# Hello world\n\nYay hi"
+      markdown={exampleMd}
+      toMarkdownOptions={{ rule: "-" }}
+      className={schemeClassName}
       plugins={[
         toolbarPlugin({
           toolbarClassName: "my-classname",
           toolbarContents: () => (
-            <DiffSourceToggleWrapper>
-              <UndoRedo />
-              <BoldItalicUnderlineToggles />
-              <StrikeThroughSupSubToggles />
-              <ListsToggle />
-              <BlockTypeSelect />
-              <CreateLink />
-              <InsertImage />
-              <InsertThematicBreak />
-              <InsertCodeBlock />
-              <InsertTable />
-            </DiffSourceToggleWrapper>
+            <>
+              <PreviewButton
+                getMarkdown={ref.current?.getMarkdown}
+                formatPreview={formatPreview}
+              />
+              <DiffSourceToggleWrapper>
+                <UndoRedo />
+                <Separator />
+                <BoldItalicUnderlineToggles />
+                <StrikeThroughSupSubToggles />
+                <Separator />
+                <ListsToggle />
+                <Separator />
+                <BlockTypeSelect />
+                <Separator />
+                <CreateLink />
+                <InsertImage />
+                <InsertThematicBreak />
+                <Separator />
+                <InsertCodeBlock />
+                <InsertTable />
+              </DiffSourceToggleWrapper>
+            </>
           ),
         }),
-        markdownShortcutPlugin(),
         headingsPlugin(),
         quotePlugin(),
         listsPlugin(),
@@ -70,13 +110,13 @@ export function Editor() {
             { priority: -10, match: (_) => true, Editor: CodeMirrorEditor },
           ],
         }),
-        // TODO: possibly the metadata block could be interpreted as code block in a particular custom language?
+        // TODO: possibly the chat metadata block could be interpreted as code block in a particular custom language?
         codeMirrorPlugin({ codeBlockLanguages: languages }),
-        searchPlugin(),
         imagePlugin(),
         // TODO: add some way to set the previous version to compare to
         // https://mdxeditor.dev/editor/docs/diff-source#programmatic-edits-and-mode-switches
         diffSourcePlugin(),
+        markdownShortcutPlugin(),
       ]}
     />
   );

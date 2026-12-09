@@ -1,31 +1,34 @@
 import DOMPurify from "dompurify";
 import { Instructions } from "./site/Instructions";
-import { asRawMd } from "./site/miniParser";
 import exampleMd from "./assets/example.md?raw";
 import { parse } from "./marked/parser";
 import "./style.css";
 import supercilousImg from "./assets/supercilious-wide.jpg";
 import { Editor } from "./site/Editor";
-
-const plain = DOMPurify.sanitize(asRawMd(exampleMd));
-const fancy = DOMPurify.sanitize(await parse(exampleMd));
+import { ExportButton } from "./site/ExportButton";
+import { useEffect, useState } from "react";
 
 export function App() {
+  const [markdown, setMarkdown] = useState<string>(exampleMd);
+  const [fancy, setFancy] = useState<string>("");
+
+  useEffect(() => {
+    parse(markdown).then((md) => setFancy(DOMPurify.sanitize(md)));
+  }, [markdown]);
+
   return (
     <>
       <img src={supercilousImg} width="170" alt="A supercilious cat" />
       <h1>Workskin helper</h1>
       <Instructions />
-      <Editor />
-      <section>
-        <h2>Example text chat, as markdown</h2>
-        <div
-          className="raw-markdown"
-          dangerouslySetInnerHTML={{ __html: plain }}
-        />
-      </section>
+      <Editor
+        formatPreview={(markdown: string) => {
+          setMarkdown(markdown);
+        }}
+      />
       <section id="workskin">
-        <h2>Same example, as formatted html</h2>
+        <h2 id="formatted-header">As formatted html</h2>
+        <ExportButton html={fancy} />
         <div dangerouslySetInnerHTML={{ __html: fancy }} />
       </section>
     </>

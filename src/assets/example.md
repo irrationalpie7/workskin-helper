@@ -16,7 +16,8 @@ b[23]: I'm Bob
 
 a[reply-23]: What??? And what if this message is longer? No even
 longer. No even longer? Like really long.
-- and has a list
+
+- or has a list
 - of things
 - that you list
   - and a sublist
