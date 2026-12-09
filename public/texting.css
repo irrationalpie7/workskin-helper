@@ -397,7 +397,7 @@
 }
 
 #workskin .react {
-  border: 1px dashed black;
+  border: 1px dashed #aaa;
   border-radius: 1rem;
   padding: 2px;
   height: 2rem;
