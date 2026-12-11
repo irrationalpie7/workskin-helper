@@ -9,4 +9,8 @@ export default defineConfig({
     apply: "serve",
   },
   plugins: [react()],
+  build: {
+    // Note: this just hides the warning, which I find good enough for now
+    chunkSizeWarningLimit: 1600,
+  },
 });

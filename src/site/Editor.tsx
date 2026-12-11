@@ -82,6 +82,7 @@ export function Editor({
                 <UndoRedo />
                 <Separator />
                 <BoldItalicUnderlineToggles />
+                <Separator />
                 <StrikeThroughSupSubToggles />
                 <Separator />
                 <ListsToggle />
@@ -92,8 +93,8 @@ export function Editor({
                 <InsertImage />
                 <InsertThematicBreak />
                 <Separator />
-                <InsertCodeBlock />
                 <InsertTable />
+                <InsertCodeBlock />
               </DiffSourceToggleWrapper>
             </>
           ),
