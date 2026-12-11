@@ -5,8 +5,8 @@ import { parse } from "./marked/parser";
 import "./style.css";
 import supercilousImg from "./assets/supercilious-wide.jpg";
 import { Editor } from "./site/Editor";
-import { ExportButton } from "./site/ExportButton";
 import { useEffect, useState } from "react";
+import { Workskin } from "./site/Workskin";
 
 export function App() {
   const [markdown, setMarkdown] = useState<string>(exampleMd);
@@ -26,11 +26,7 @@ export function App() {
           setMarkdown(markdown);
         }}
       />
-      <section id="workskin">
-        <h2 id="formatted-header">As formatted html</h2>
-        <ExportButton html={fancy} />
-        <div dangerouslySetInnerHTML={{ __html: fancy }} />
-      </section>
+      <Workskin html={fancy} />
     </>
   );
 }

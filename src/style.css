@@ -1,11 +1,8 @@
 :root {
+  /* AO3 Default */
   --text: #2a2a2a;
   --halfText: #2a2a2a80;
   --bg: #fff;
-
-  --sans: system-ui, "Segoe UI", Roboto, sans-serif;
-  --heading: system-ui, "Segoe UI", Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
 
   color-scheme: light dark;
   color: var(--text);
@@ -15,83 +12,57 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
+    /* AO3 Reversi */
     --text: #eee;
-  --halfText: #eee8;
+    --halfText: #eee8;
     --bg: #333;
   }
 }
 
-#workskin {
-  /* display: flex;
-  flex-direction: row;
-  align-items: start;
-  flex-wrap: wrap; */
+.preview-workskin {
   padding: 1rem;
   border: 2px solid var(--text);
   box-sizing: border-box;
   margin-block: 1rem;
 }
 
-.mdxeditor-toolbar {
-  flex-wrap: wrap;
-}
-
+/* a few tweaks for .mdxeditor */
 .mdxeditor {
   border-radius: var(--radius-medium);
   border: 2px solid var(--text);
+
+  .mdxeditor-toolbar {
+    flex-wrap: wrap;
+
+    .preview-button {
+      font-size: 0.9rem;
+    }
+
+    div[role="separator"] {
+      border-color: var(--halfText);
+      border-style: groove;
+      border-width: 1px;
+    }
+  }
+
+  /* Hide checkbox list from toolbar, since it can't be handled by ao3 */
+  [aria-label="Check list"] {
+    display: none;
+  }
 }
 
-.mdxeditor .mdxeditor-toolbar div[role="separator"] {
-  border-color: var(--halfText);
-  border-style: groove;
-  border-width: 1px;
-}
-
-.preview-button {
-  font-size: .9rem;
-}
-
-/* Hide checkbox list from toolbar, since it can't be handled by ao3 */
-.mdxeditor [aria-label="Check list"] {
-  display: none;
-}
-
-.raw-markdown {
-  /* font: var(--mono); */
-  padding: 1rem;
-  border: 2px solid var(--text);
-  box-sizing: border-box;
-}
-
-
-.debug {
-  display: none;
-}
-
-/* This is already included on ao3. */
+.debug,
+/* .hidden is already included on ao3, and it applies even when creator's style is on */
 .hidden {
   display: none;
 }
 
-/* Default color scheme */
-.light {
-  color: #2a2a2a;
-  background-color: white;
-}
-
-/* Reversi color scheme */
-.dark {
-  color: #eee;
-  background-color: #333;
-}
-
 /* AO3's display for blockquotes */
 blockquote {
-  margin-inline-start: 0.5em;
+  line-height: 1.5;
+  margin-inline-start: 1.5em;
   padding: 0.75em;
   border-inline-start: 2px solid #999;
-}
-
-blockquote p {
-  margin: 0;
+  font-size: 100%;
+  margin: 0.643em;
 }

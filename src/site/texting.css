@@ -3,7 +3,12 @@
   box-sizing: border-box;
 }
 #workskin .phone p:not([class]) {
-  margin: 0;
+  /* margin: 0; */
+}
+
+#workskin .pov > p,
+.non-pov > p {
+  margin-block: 0;
 }
 
 /* The body of the phone */
@@ -421,4 +426,12 @@
 
 pre {
   white-space: pre-wrap;
+}
+
+/* blockquote p {
+  margin: 0;
+} */
+
+.text blockquote {
+  padding-block: 0;
 }
