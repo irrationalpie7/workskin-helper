@@ -108,7 +108,7 @@ export function Editor({
         tablePlugin(),
         codeBlockPlugin({
           codeBlockEditorDescriptors: [
-            { priority: -10, match: (_) => true, Editor: CodeMirrorEditor },
+            { priority: -10, match: () => true, Editor: CodeMirrorEditor },
           ],
         }),
         // TODO: possibly the chat metadata block could be interpreted as code block in a particular custom language?

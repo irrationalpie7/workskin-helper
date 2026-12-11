@@ -99,6 +99,7 @@ export function customBlock({
     name: blockName,
     level: "block",
     start(src: string) {
+      // oxlint-disable-next-line no-useless-escape
       return src.match(new RegExp(`\\[${blockName}[ \]]`, "i"))?.index;
     },
     tokenizer(src: string) {
