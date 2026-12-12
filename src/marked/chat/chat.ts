@@ -15,10 +15,7 @@ function lookUpOrSetAlias(
   metadata: Metadata,
   alias: string,
   lexer: Lexer,
-): Who | undefined {
-  if (!alias) {
-    return;
-  }
+): Who {
   if (metadata.alias[alias]) {
     return { ...metadata.alias[alias] };
   }
@@ -128,13 +125,15 @@ export const chat: MarkedExtension<"chat", Chat> = {
         }
       }
       // console.error(`who: ${who}, replyId: ${replyId}`);
-      const message: Message = {
+      const message: Omit<Message, "who"> = {
         type: "message",
         rawWho: who,
         replyId,
         rawMessage: messageText,
         raw: whoPlus + messageText,
         tokens: [],
+        // Defaults to true, but will be corrected later
+        newSender: true,
       };
       // Clean up
       src = src.substring(message.raw.length);
@@ -158,9 +157,14 @@ export const chat: MarkedExtension<"chat", Chat> = {
       return chat;
     }
     // Fill in skipped senders
-    let alias: string | undefined = undefined;
+    let prevAlias: string | undefined = undefined;
     for (const message of messages) {
-      alias = message.rawWho || alias || "_**MISSING SENDER**_";
+      const alias: string =
+        message.rawWho || prevAlias || "_**MISSING SENDER**_";
+      // Make `newSender` accurate
+      message.newSender = alias !== prevAlias || alias === "info";
+      prevAlias = alias;
+      // From this point on, message is Message, not Omit<Message, 'who'>
       message.who = lookUpOrSetAlias(chat.metadata, alias, lexer);
       // After this point, rawWho always has a string value
       message.rawWho ??= alias;

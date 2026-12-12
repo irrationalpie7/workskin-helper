@@ -1,175 +1,177 @@
-/* Some helpers */
-#workskin .phone :not(#bogus) {
-  box-sizing: border-box;
-}
-#workskin .phone p:not([class]) {
-  /* margin: 0; */
-}
+#workskin {
+  :not(#bogus) {
+    box-sizing: border-box;
+  }
 
-#workskin .pov > p,
-.non-pov > p {
-  margin-block: 0;
-}
+  /* Set alt text, for shame! */
+  img:is([alt=""], :not([alt])) {
+    outline: 5px dotted red;
+  }
+  .pov:has(img:is([alt=""], :not([alt])))::after,
+  .non-pov:has(img:is([alt=""], :not([alt])))::after {
+    content: "TODO: missing image alt text. Add a 1-2 sentence description of what this image represents, for non-sighted users or as a stand-in if the link to the image breaks.";
+    font-weight: bold;
+    text-align: center;
+    outline: 5px dotted red;
+  }
 
-/* The body of the phone */
-#workskin .phone {
-  width: 300px;
-  max-width: 100%;
-  box-sizing: border-box;
-  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-  margin-inline: auto;
-  margin-block: 1rem;
-  border: 2px ridge #aaa;
-  padding: 0;
-  padding-block-end: 0.4rem;
-  overflow-wrap: break-word;
-  display: flex;
-  flex-direction: column;
-  font-size: 1rem;
-  line-height: 1.5;
-}
+  pre {
+    white-space: pre-wrap;
+  }
 
-#workskin .phone .messages {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-}
+  /* The body of the phone */
+  .phone {
+    width: 300px;
+    max-width: 100%;
+    box-sizing: border-box;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    margin-inline: auto;
+    margin-block: 1rem;
+    border: 2px ridge #aaa;
+    padding: 0;
+    padding-block-end: 0.4rem;
+    overflow-wrap: break-word;
+    display: flex;
+    flex-direction: column;
+    font-size: 1rem;
+    line-height: 1.5;
 
-/* Visually hides text when style is *on*. Copied from: https://github.com/angular/components/blob/main/src/cdk/a11y/_index.scss#L4C3-L35C4 */
-#workskin .phone.hide-pov .pov > .who,
-#workskin .phone.hide-pov .pov > p > .who,
-#workskin .phone.hide-non-pov .non-pov > .who,
-#workskin .phone.hide-non-pov .non-pov > p > .who,
-/* Text which is hidden when workskin is off, but screen-reader-only otherwise. */
-#workskin .hiddeninfo.hidden,
-#workskin .hiddeninfo:not(#bogus) {
-  display: block;
-  border: 0;
-  clip: rect(0 0 0 0);
-  height: 1px;
-  margin: -1px;
-  overflow: hidden;
-  padding: 0;
-  position: absolute;
-  width: 1px;
-  white-space: nowrap;
-  outline: 0;
-  -webkit-appearance: none;
-  -moz-appearance: none;
-  left: 0;
-}
+    .messages {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
 
-/* Totally hides text when workskin is on (use only for decorative text
- * not for screen-readers! */
-#workskin .decorative {
-  display: none;
-}
+      .info {
+        margin: 0;
+        margin-block-start: 1rem;
+        align-self: center;
+        font-size: 0.8rem;
+        display: block;
+        text-align: center;
+        max-width: 80%;
+      }
 
-/* Respecify font family for phoneheader since h3/h4 normally has its own special rules */
-#workskin .phone .phoneheader,
-#workskin .phone h3.phoneheader,
-#workskin .phone h4.phoneheader {
-  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-  font-size: 1.2rem;
-  box-sizing: border-box;
-  border-bottom: 2px ridge #b2b2b2;
-  font-weight: bold;
-  padding: 0.5rem;
-  margin: 0;
-  text-align: center;
-  width: 100%;
-}
+      /* Chat bubbles -- non-pov on left, pov on right */
+      .pov,
+      .non-pov {
+        display: flex;
+        flex-direction: column;
+        margin-inline: 0.5rem;
+        margin-block: 2px;
+        box-sizing: border-box;
+        padding: 0;
+        /* .pov.text / .non-pov.text */
+        width: max-content;
+        max-width: 75%;
+        /* force all children (in particular images) to be clipped by border-radius */
+        overflow: hidden;
+        border-radius: 1rem;
+        border: 2px ridge;
 
-/* Chat bubbles -- non-pov on left, pov on right */
-#workskin .pov,
-#workskin .non-pov,
-#workskin .pov-reply,
-#workskin .non-pov-reply {
-  display: flex;
-  flex-direction: column;
-  margin-inline: 0.5rem;
-  margin-block: 2px;
-  box-sizing: border-box;
-  padding: 0;
-  /* .pov.text / .non-pov.text */
-  width: max-content;
-  max-width: 75%;
-  /* force all children (in particular images) to be clipped by border-radius */
-  overflow: hidden;
-  border-radius: 1rem;
-}
+        img {
+          box-sizing: border-box;
+          width: 100%;
+          margin: 0;
+        }
 
-#workskin .pov,
-#workskin .non-pov {
-  border: 2px ridge;
-}
+        & > p {
+          margin-block: 0;
+          border: inherit;
+          border-width: 0;
+        }
 
-#workskin .pov-reply {
-  border-inline-end: 2px ridge #c5c5ca;
-  padding: 0.4rem;
-  padding-inline-start: 0;
-  padding-block: 0;
-}
+        .text {
+          box-sizing: border-box;
+          display: block;
+          padding-block-start: 0.4rem;
+          padding-block-end: 0.5rem;
+          padding-inline: 1rem;
+          width: max-content;
+          max-width: 100%;
+          margin: 0;
 
-#workskin .non-pov-reply {
-  border-inline-start: 2px ridge #c5c5ca;
-  padding: 0.4rem;
-  padding-inline-end: 0;
-  padding-block: 0;
-}
+          & > figure blockquote:not(.reply),
+          & > figure {
+            margin-inline: 0;
+          }
 
-#workskin :is(.pov, .non-pov) img {
-  box-sizing: border-box;
-  width: 100%;
-  margin: 0;
-}
+          ul,
+          ol {
+            padding-inline-start: 1.4rem;
+          }
 
-#workskin .text {
-  box-sizing: border-box;
-  display: block;
-  padding-block-start: 0.4rem;
-  padding-block-end: 0.5rem;
-  padding-inline: 1rem;
-  width: max-content;
-}
+          & > :not(#bogus) {
+            margin: 0;
+          }
+        }
+      }
 
-/* .text when it's inside a .pov or .non-pov */
-#workskin :is(.pov, .non-pov, .pov-reply, .non-pov-reply) .text {
-  width: max-content;
-  max-width: 100%;
-  margin: 0;
-}
+      /* Adjust rounded corners & spacing for double-texts */
+      .pov {
+        align-self: end;
+        border-end-end-radius: 0.2rem;
+        border-start-end-radius: 0.2rem;
 
-/* Set alt text, for shame! */
-#workskin img:is([alt=""], :not([alt])) {
-  outline: 5px dotted red;
-}
-#workskin .pov:has(img:is([alt=""], :not([alt])))::after,
-#workskin .non-pov:has(img:is([alt=""], :not([alt])))::after {
-  content: "TODO: missing image alt text. Add a 1-2 sentence description of what this image represents, for non-sighted users or as a stand-in if the link to the image breaks.";
-  font-weight: bold;
-  text-align: center;
-  outline: 5px dotted red;
-}
+        &.new-sender {
+          margin-block-start: 1rem;
+          border-start-end-radius: 1rem;
+        }
+      }
+      .non-pov {
+        align-self: start;
+        border-end-start-radius: 0.2rem;
+        border-start-start-radius: 0.2rem;
 
-/* Adjust rounded corners for follow-on texts */
-#workskin .pov,
-#workskin .pov-reply {
-  align-self: end;
-  border-end-end-radius: 0.2rem;
-  border-start-end-radius: 0.2rem;
-}
-#workskin .non-pov,
-#workskin .non-pov-reply {
-  align-self: start;
-  border-end-start-radius: 0.2rem;
-  border-start-start-radius: 0.2rem;
-}
+        &.new-sender {
+          border-start-start-radius: 1rem;
+          margin-block-start: 1rem;
+        }
+      }
+    }
+  }
 
-#workskin :is(.pov-reply, .non-pov-reply) :is(.pov, .non-pov) {
-  box-sizing: border-box;
-  max-width: 100%;
-  margin-inline: 0;
+  /* Visually hides text when style is *on*. Copied from: https://github.com/angular/components/blob/main/src/cdk/a11y/_index.scss#L4C3-L35C4 */
+  .phone.hide-pov .pov > .who,
+ .phone.hide-pov .pov > p > .who,
+ .phone.hide-non-pov .non-pov > .who,
+ .phone.hide-non-pov .non-pov > p > .who,
+ /* Text which is hidden when workskin is off, but screen-reader-only otherwise. */
+ .hiddeninfo.hidden,
+ .hiddeninfo:not(#bogus) {
+    display: block;
+    border: 0;
+    clip: rect(0 0 0 0);
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    padding: 0;
+    position: absolute;
+    width: 1px;
+    white-space: nowrap;
+    outline: 0;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    left: 0;
+  }
+
+  /* Totally hides text when workskin is on (use only for decorative text
+   * not for screen-readers! */
+  .decorative {
+    display: none;
+  }
+
+  /* Respecify font family for phoneheader since h3/h4 normally has its own special rules */
+  .phoneheader {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 1.2rem;
+    box-sizing: border-box;
+    border-bottom: 2px ridge #b2b2b2;
+    font-weight: bold;
+    padding: 0.5rem;
+    margin: 0;
+    text-align: center;
+    width: 100%;
+  }
 }
 
 /* inherit border when there's text below the image */
@@ -182,7 +184,7 @@
 }
 
 /* Quote-reply to messages */
-#workskin .phone blockquote.reply {
+#workskin#workskin .phone blockquote.reply {
   box-sizing: border-box;
   /* inherit border color */
   /* border: inherit; */
@@ -206,7 +208,7 @@
 }
 
 /* Hide overflowing quoted texts with '...' */
-#workskin .phone blockquote.reply .text {
+#workskin#workskin .phone blockquote.reply .text {
   overflow: hidden;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -214,38 +216,16 @@
   -webkit-box-orient: vertical;
 }
 
-#workskin .phone blockquote.reply p {
+#workskin#workskin .phone blockquote.reply p {
   display: flex;
   flex-direction: column;
 }
 
-#workskin .phone .messages blockquote.reply .who,
-#workskin .phone .messages blockquote.reply .text {
+#workskin#workskin .phone .messages blockquote.reply .who,
+#workskin#workskin .phone .messages blockquote.reply .text {
   background-image: none;
   padding: 0;
   margin: 0;
-}
-
-#workskin .info {
-  align-self: center;
-  font-size: 0.8rem;
-  display: block;
-  margin: 0;
-  text-align: center;
-  max-width: 80%;
-}
-
-#workskin :is(.pov, .non-pov) > p {
-  border: inherit;
-  border-width: 0;
-}
-
-/* spacing above each text or info (as long as it's not a double-text) */
-#workskin :is(.pov, .non-pov):has(.who:not(.inner)),
-#workskin .info {
-  border-start-start-radius: 1rem;
-  border-start-end-radius: 1rem;
-  margin-top: 1rem;
 }
 
 #workskin .who {
@@ -269,15 +249,15 @@
 }
 
 /* non-pov texts default to gray */
-#workskin .phone .gray,
-#workskin .phone .non-pov,
-#workskin .phone .non-pov-color {
+#workskin#workskin .phone .gray,
+#workskin#workskin .phone .non-pov,
+#workskin#workskin .phone .non-pov-color {
   border-color: #c5c5ca;
 }
 
-#workskin .phone .gray > p > .who,
-#workskin .phone .non-pov > p > .who,
-#workskin .phone .non-pov-color > p > .who {
+#workskin#workskin .phone .gray > p > .who,
+#workskin#workskin .phone .non-pov > p > .who,
+#workskin#workskin .phone .non-pov-color > p > .who {
   background-image: linear-gradient(
     to right,
     #c5c5cac0 0.5rem,
@@ -286,15 +266,15 @@
 }
 
 /* pov texts default to blue */
-#workskin .phone .blue,
-#workskin .phone .pov,
-#workskin .phone .pov-color {
+#workskin#workskin .phone .blue,
+#workskin#workskin .phone .pov,
+#workskin#workskin .phone .pov-color {
   border-color: #1289fe;
 }
 
-#workskin .phone .blue > p > .who,
-#workskin .phone .pov > p > .who,
-#workskin .phone .pov-color > p > .who {
+#workskin#workskin .phone .blue > p > .who,
+#workskin#workskin .phone .pov > p > .who,
+#workskin#workskin .phone .pov-color > p > .who {
   background-image: linear-gradient(
     to right,
     #1289fec0 0.5rem,
@@ -302,11 +282,11 @@
   );
 }
 
-#workskin .phone .red {
+#workskin#workskin .phone .red {
   border-color: #ed665b;
 }
 
-#workskin .phone .red > p > .who {
+#workskin#workskin .phone .red > p > .who {
   background-image: linear-gradient(
     to right,
     #ed665bc0 0.5rem,
@@ -314,11 +294,11 @@
   );
 }
 
-#workskin .phone .orange {
+#workskin#workskin .phone .orange {
   border-color: #faa03e;
 }
 
-#workskin .phone .orange > p > .who {
+#workskin#workskin .phone .orange > p > .who {
   background-image: linear-gradient(
     to right,
     #faa03ec0 0.5rem,
@@ -326,11 +306,11 @@
   );
 }
 
-#workskin .phone .yellow {
+#workskin#workskin .phone .yellow {
   border-color: #fcc934;
 }
 
-#workskin .phone .yellow > p > .who {
+#workskin#workskin .phone .yellow > p > .who {
   background-image: linear-gradient(
     to right,
     #fcc934c0 0.5rem,
@@ -338,11 +318,11 @@
   );
 }
 
-#workskin .phone .green {
+#workskin#workskin .phone .green {
   border-color: #5bb974;
 }
 
-#workskin .phone .green > p > .who {
+#workskin#workskin .phone .green > p > .who {
   background-image: linear-gradient(
     to right,
     #5bb974c0 0.5rem,
@@ -350,11 +330,11 @@
   );
 }
 
-#workskin .phone .lightblue {
+#workskin#workskin .phone .lightblue {
   border-color: #4ecde6;
 }
 
-#workskin .phone .lightblue > p > .who {
+#workskin#workskin .phone .lightblue > p > .who {
   background-image: linear-gradient(
     to right,
     #4ecde6c0 0.5rem,
@@ -362,11 +342,11 @@
   );
 }
 
-#workskin .phone .purple {
+#workskin#workskin .phone .purple {
   border-color: #af5cf7;
 }
 
-#workskin .phone .purple > p > .who {
+#workskin#workskin .phone .purple > p > .who {
   background-image: linear-gradient(
     to right,
     #af5cf7c0 0.5rem,
@@ -374,31 +354,16 @@
   );
 }
 
-#workskin .phone .pink {
+#workskin#workskin .phone .pink {
   border-color: #ff63b8;
 }
 
-#workskin .phone .pink > p > .who {
+#workskin#workskin .phone .pink > p > .who {
   background-image: linear-gradient(
     to right,
     #ff63b8c0 0.5rem,
     #ff63b800 1.3rem 100%
   );
-}
-
-/* FIXME if needed? */
-#workskin .phone .text > figure blockquote:not(.reply),
-#workskin .phone .text > figure {
-  margin-inline: 0;
-}
-
-#workskin .text ul,
-#workskin .text ol {
-  padding-inline-start: 1.4rem;
-}
-
-#workskin .text > :not(#bogus) {
-  margin: 0;
 }
 
 #workskin .react {
@@ -422,10 +387,6 @@
 }*/
 #workskin .triple-dots::after {
   content: "...";
-}
-
-pre {
-  white-space: pre-wrap;
 }
 
 /* blockquote p {

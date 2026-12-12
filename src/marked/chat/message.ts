@@ -5,7 +5,7 @@ import type { Who } from "./who";
 /** A single message + its metadata */
 export interface Message extends TypedToken<"message"> {
   /** Who sent the message */
-  who?: Who;
+  who: Who;
   /** alias for sender (or "info") */
   rawWho: string;
   /** ID of this message */
@@ -18,6 +18,8 @@ export interface Message extends TypedToken<"message"> {
   rawMessage: string;
   /** The tokens of the raw message */
   tokens: Token[];
+  /** Whether this message is from the same sender as the previous message (info also always counts as new) */
+  newSender: boolean;
 }
 
 export const message: RendererExtension = {
@@ -26,7 +28,7 @@ export const message: RendererExtension = {
     if (token.type !== "message") {
       throw new Error("what the hell?");
     }
-    const message = token as Message & { who: Who };
+    const message = token as Message;
 
     if (message.rawWho.toLocaleLowerCase() === "info") {
       return `<div class="info">${this.parser.parse(message.tokens)}\n</div>\n`;
@@ -101,12 +103,10 @@ export const message: RendererExtension = {
     // Include the reply in the tokens.
     if (message.reply) {
       message.tokens.splice(1, 0, message.reply);
-      // console.error(JSON.stringify(message.reply.tokens, null, 2));
-      // console.error(this.parser.parse([message.reply]));
     }
 
     // Pick outer tag and classes based on whether the message is a reply,
-    // whose pov it is, and what color the message should be.
+    // whose pov it is, whether it's a new sender, and what color the message should be.
     const tagType = message.asReply ? "blockquote" : "div";
     const classList = [];
     if (message.asReply) {
@@ -115,15 +115,14 @@ export const message: RendererExtension = {
       classList.push(message.who.isPov ? "pov-color" : "non-pov-color");
     } else {
       classList.push(message.who.isPov ? "pov" : "non-pov");
+      if (message.newSender) {
+        classList.push("new-sender");
+      }
     }
     if (message.who.color) {
       classList.push(message.who.color);
     }
     const x = `<${tagType} class="${classList.join(" ")}">${this.parser.parse(message.tokens)}</${tagType}>\n`;
-    if (message.reply) {
-      // console.error(JSON.stringify(message.reply, null, 2));
-      // console.error(x);
-    }
     return x;
   },
 };
