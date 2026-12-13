@@ -28,15 +28,17 @@ function extractMatch({
   position?: number;
 }): string {
   const startIndex = text.indexOf(start, position);
-  expect(
-    startIndex,
-    `expected '${start}' to exist after i=${position} in:\n'${text}'`,
-  ).greaterThanOrEqual(0);
+  if (startIndex < 0) {
+    throw new Error(
+      `unable to find ${start} after i=${position} in:\n'${text}'`,
+    );
+  }
   const endIndex = text.indexOf(end, startIndex + 1);
-  expect(
-    endIndex,
-    `expected '${end}' to exist after i=${startIndex + 1} in:\n'${text}'`,
-  ).greaterThanOrEqual(0);
+  if (endIndex < 0) {
+    throw new Error(
+      `unable to find ${end} after i=${startIndex + 1} in:\n'${text}'`,
+    );
+  }
   return text.substring(startIndex, endIndex + end.length);
 }
 
@@ -63,7 +65,7 @@ describe(parse, () => {
     );
   });
 
-  describe(chat.renderer, () => {
+  describe("chat parser", () => {
     describe("a basic chat", () => {
       const rawChat =
         "# chat heading\n" +
@@ -106,12 +108,12 @@ describe(parse, () => {
         // chat message, from pov character
         const message = extractMatch({
           text: chat,
-          start: '<div class="pov">',
+          start: '<div class="pov new-sender">',
           end: "</div>",
         });
         // chat message: **Alice** <br> says hi
         expect(message).toBe(
-          '<div class="pov"><p><strong class=" who">Alice</strong><br class="decorative"/><span class="text"> says hi</span></p>\n</div>',
+          '<div class="pov new-sender"><p><strong class=" who">Alice</strong><br class="decorative"/><span class="text"> says hi</span></p>\n</div>',
         );
       });
 
@@ -121,12 +123,12 @@ describe(parse, () => {
         // chat message, from non-pov character
         const message = extractMatch({
           text: chat,
-          start: '<div class="non-pov">',
+          start: '<div class="non-pov new-sender">',
           end: "</div>",
         });
         // chat message: **Bob** <br> also says hi
         expect(message).toBe(
-          '<div class="non-pov"><p><strong class=" who">Bob</strong><br class="decorative"/><span class="text"> also says hi</span></p>\n</div>',
+          '<div class="non-pov new-sender"><p><strong class=" who">Bob</strong><br class="decorative"/><span class="text"> also says hi</span></p>\n</div>',
         );
       });
 
@@ -191,19 +193,19 @@ describe(parse, () => {
       // chat message, from pov character
       const message = extractMatch({
         text: chat,
-        start: '<div class="pov">',
+        start: '<div class="pov new-sender">',
         end: "</div>",
       });
       // chat message: **Alice** <br> says hi
       expect(message).toBe(
-        '<div class="pov"><p><strong class=" who">Alice</strong><br class="decorative"/><span class="text"> says ' +
+        '<div class="pov new-sender"><p><strong class=" who">Alice</strong><br class="decorative"/><span class="text"> says ' +
           // This:
           "<em>hi</em>" +
           "</span></p>\n</div>",
       );
     });
 
-    test("formats a display name inline formatting", async () => {
+    test("formats a display name with inline formatting", async () => {
       const rawChat =
         "# chat heading\n" +
         // metadata
@@ -215,16 +217,52 @@ describe(parse, () => {
       // chat message, from pov character
       const message = extractMatch({
         text: chat,
-        start: '<div class="pov">',
+        start: '<div class="pov new-sender">',
         end: "</div>",
       });
       // chat message: **Alice** <br> says hi
       expect(message).toBe(
-        '<div class="pov"><p><strong class=" who">' +
+        '<div class="pov new-sender"><p><strong class=" who">' +
           // This:
           "<em>Alice</em>" +
           '</strong><br class="decorative"/><span class="text"> says hi</span></p>\n</div>',
       );
+    });
+
+    test("formats a double-text message with new-sender", async () => {
+      const rawChat =
+        "# chat heading\n" +
+        // metadata
+        "meta:\npov:a\na:Alice*\nb:Bob\n\n" +
+        // messages
+        "a: says 1\n\n" +
+        // messages
+        "says 2\n\n" +
+        // messages
+        "a: says 3\n\n" +
+        // messages
+        "b:says 4\n\n";
+      const chat = await parse(rawChat);
+
+      // chat messages, from pov or non-pov character
+      const messageClasses = Array.from(
+        chat.matchAll(/<div class="(non-)?pov[^>]*>/g),
+      ).map((m) => m[0]);
+      expect(messageClasses).toEqual([
+        '<div class="pov new-sender">',
+        '<div class="pov">',
+        '<div class="pov">',
+        '<div class="non-pov new-sender">',
+      ]);
+      const messageText = Array.from(
+        chat.matchAll(/<[a-z]+ class="text">[^>]*>/g),
+      ).map((m) => m[0]);
+      expect(messageText).toEqual([
+        '<span class="text"> says 1</span>',
+        '<span class="text">says 2</span>',
+        '<span class="text"> says 3</span>',
+        '<span class="text">says 4</span>',
+      ]);
     });
   });
 });

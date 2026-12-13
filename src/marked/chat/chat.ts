@@ -17,7 +17,7 @@ function lookUpOrSetAlias(
   lexer: Lexer,
 ): Who {
   if (metadata.alias[alias]) {
-    return { ...metadata.alias[alias] };
+    return metadata.alias[alias];
   }
   const normAlias = Object.keys(metadata.alias).find(
     (k) => k.toLocaleLowerCase() === alias.toLocaleLowerCase(),
@@ -207,7 +207,7 @@ const tokenizer: MarkedExtension<"chat", Chat>["tokenizer"] = (src, lexer) => {
     // From this point on, message is Message, not Omit<Message, 'who'>
     message.who = lookUpOrSetAlias(chat.metadata, alias, lexer);
     // After this point, rawWho always has a string value
-    message.rawWho ??= alias;
+    message.rawWho = alias;
     message.replyId ??= prevReplyId;
     prevReplyId = undefined;
     if (message.rawMessage.trim()) {
