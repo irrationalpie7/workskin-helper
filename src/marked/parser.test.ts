@@ -1,6 +1,5 @@
 import { expect, test, describe } from "vitest";
 import { parse } from "./parser";
-import { chat } from "./chat/chat";
 
 // TODO: For each kind of test, verify that both block and inline
 // formatting are detected within it (as is relevant per each)
@@ -233,7 +232,7 @@ describe(parse, () => {
       const rawChat =
         "# chat heading\n" +
         // metadata
-        "meta:\npov:a\na:Alice*\nb:Bob\n\n" +
+        "meta:\npov:a\na:Alice\nb:Bob\n\n" +
         // messages
         "a: says 1\n\n" +
         // messages
