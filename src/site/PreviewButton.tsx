@@ -9,7 +9,6 @@ export const PreviewButton = ({
     <button
       className="preview-button"
       onClick={() => {
-        // console.log(getMarkdown());
         formatPreview(
           getMarkdown()
             // The editor automatically replaces [ with \[
@@ -17,7 +16,10 @@ export const PreviewButton = ({
             // The editor automatically does \--- if you type --- instead of inserting an hrule
             .replaceAll(/(^|\n)\\---+(\n|$)/g, "\n---\n")
             // The editor automatically does \=\=\= if you type === instead of inserting an hrule
-            .replaceAll(/(^|\n)\\=\\=(\\=)+(\n|$)/g, "\n---\n"),
+            .replaceAll(/(^|\n)\\=\\=(\\=)+(\n|$)/g, "\n---\n")
+            // Remove image heights, because they cause weird stretching when paired with max-width
+            // (Mdx editor allows using drag to resize images, but )
+            .replaceAll(/(?<=<img [^>]*)height="\d+"/g, ""),
         );
         document.getElementById("formatted-header")?.scrollIntoView();
       }}

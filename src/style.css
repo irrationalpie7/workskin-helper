@@ -24,6 +24,10 @@
   border: 2px solid var(--text);
   box-sizing: border-box;
   margin-block: 1rem;
+
+  img {
+    max-width: 100%;
+  }
 }
 
 /* a few tweaks for .mdxeditor */
@@ -32,6 +36,7 @@
   border: 2px solid var(--text);
 
   .mdxeditor-toolbar {
+    /* Show all toolbar controls even on narrow screens */
     flex-wrap: wrap;
 
     .preview-button {
@@ -43,11 +48,16 @@
       border-style: groove;
       border-width: 1px;
     }
+
+    /* Hide checkbox list from toolbar, since it can't be handled by ao3 */
+    [aria-label="Check list"] {
+      display: none;
+    }
   }
 
-  /* Hide checkbox list from toolbar, since it can't be handled by ao3 */
-  [aria-label="Check list"] {
-    display: none;
+  /* Prevent copied-in images from overflowing the editor */
+  .mdxeditor-contenteditable-wrapper img {
+    max-width: 100%;
   }
 }
 
