@@ -1,6 +1,7 @@
 import type { RendererExtension, Token } from "marked";
 import { type Tag, type TypedToken, tagToken } from "../helpers";
 import type { Who } from "./who";
+import type { Image } from "../img/image";
 
 /** A single message + its metadata */
 export interface Message extends TypedToken<"message"> {
@@ -20,6 +21,8 @@ export interface Message extends TypedToken<"message"> {
   tokens: Token[];
   /** Whether this message is from the same sender as the previous message (info also always counts as new) */
   newSender: boolean;
+  /** Sent image, if any */
+  image?: Image;
 }
 
 export const message: RendererExtension = {
@@ -42,6 +45,25 @@ export const message: RendererExtension = {
         type: "raw",
         raw: '<span class="hiddeninfo hidden">Replying to </span><span class="decorative">⤷ </span>',
       });
+      if (message.image) {
+        // FIXME: theoretically we can do a better structure than this?
+        // Maybe even Signal-like layout where we show the image off to the right?
+        const imageReplacement = message.image.attributes.alt
+          ? `[Image: ${message.image.attributes.alt}]`
+          : `[Image]`;
+        whoTokens.unshift({
+          type: "raw",
+          raw: `<br class="decorative" />\n${imageReplacement}`,
+        });
+      }
+    } else if (message.image) {
+      // FIXME: add tests that this makes sense in various circumstances???
+      // My thought: image can always go in the same paragraph as who
+      whoTokens.push({
+        type: "raw",
+        raw: `<br class="decorative" />`,
+      });
+      whoTokens.push(message.image);
     }
 
     // Figure out whether "who" should be part of an existing paragraph,
@@ -74,7 +96,7 @@ export const message: RendererExtension = {
     const nonEmpty = message.tokens.find((m) => !empty.has(m.type));
     if (nonEmpty) {
       if (message.asReply && augmentWhoPara) {
-        // because of augmentWhoPara, we know this is a Tag token
+        // because of augmentWhoPara, we know this is the <span class="text"> token
         const lastToken = whoPara.tokens![whoPara.tokens!.length - 1] as Tag;
         lastToken.tokens!.push(tagToken({ tag: "span", class: "triple-dots" }));
         // hiddeninfo
@@ -108,7 +130,7 @@ export const message: RendererExtension = {
     // Pick outer tag and classes based on whether the message is a reply,
     // whose pov it is, whether it's a new sender, and what color the message should be.
     const tagType = message.asReply ? "blockquote" : "div";
-    const classList = [];
+    const classList: string[] = [];
     if (message.asReply) {
       classList.push("reply");
       // If we use .pov/.non-pov, we apply extra rules we don't want

@@ -10,6 +10,7 @@ import {
 import type { Message } from "./message.ts";
 import { type Metadata, chatMeta } from "./metadata";
 import type { Who } from "./who";
+import { parseImage, type Image } from "../img/image.ts";
 
 function lookUpOrSetAlias(
   metadata: Metadata,
@@ -61,7 +62,7 @@ const captureMessageWho = (
   }
   // who: (no [id])
   if (/https?$/.test(who) && line.substring(raw.length).startsWith("//")) {
-    // https://... should not be treated as sent by http
+    // https://... should not be treated as 'sent by' the character 'http'
     return { who: "", replyId: undefined, raw: "" };
   }
   return { who, replyId, raw };
@@ -76,6 +77,28 @@ const getRawMessageText = (remainder: string, src: string) => {
     }
   }
   return remainder;
+};
+
+/**
+ * Capture html or md image, if any, including any extra spacing before the image
+ * @param text
+ * @returns
+ */
+const captureImage = (text: string): Image | undefined => {
+  // message-pre-processing
+  const space = text.match(/^\s*/)![0];
+  const maybeImage = text.substring(space.length);
+  const image = parseImage(maybeImage);
+  if (!image) {
+    return;
+  }
+  // FIXME: adjust this potentially? mainly we want to make
+  // sure CSS overrides it, this is just the no-CSS backup
+  image.attributes["width"] = "225";
+  image.attributes["height"] = undefined;
+  // Now that we've incorporated the space text, if any, we can forget about it
+  image.raw = `${space}${image.raw}`;
+  return image;
 };
 
 /**
@@ -106,10 +129,13 @@ const captureMessage = ({
   }
 
   // who[id]:
-  const { who, replyId, raw } = captureMessageWho(l);
+  const { who, replyId, raw: rawWhoInfo } = captureMessageWho(l);
+  const image = captureImage(l.substring(rawWhoInfo.length));
+  const rawImage = image?.raw ?? "";
+  const preLength = rawWhoInfo.length + rawImage.length;
   const messageText = getRawMessageText(
-    l.substring(raw.length),
-    src.substring(raw.length),
+    l.substring(preLength),
+    src.substring(preLength),
   );
 
   const message: Omit<Message, "who"> = {
@@ -117,10 +143,11 @@ const captureMessage = ({
     rawWho: who,
     replyId,
     rawMessage: messageText,
-    raw: raw + messageText,
+    raw: rawWhoInfo + rawImage + messageText,
     tokens: [],
     // Defaults to true, must be corrected later
     newSender: true,
+    image,
   };
   // Clean up
   src = src.substring(message.raw.length);
@@ -165,7 +192,7 @@ const tokenizer: MarkedExtension<"chat", Chat>["tokenizer"] = (src, lexer) => {
   const metaIndex = chatMeta.start(src);
   if (metaIndex !== 0) {
     // unable to find metadata, so return.
-    // FIXME: allow re-using metadata from other same-name chat?
+    // FIXME: allow re-using metadata from other (same-name?) chat?
     return;
   }
   const metadataToken = chatMeta.tokenizer(src, lexer, chat.tokens);
