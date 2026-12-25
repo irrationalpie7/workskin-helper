@@ -43,14 +43,14 @@
       font-size: 0.9rem;
     }
 
-    div[role="separator"] {
+    div[role='separator'] {
       border-color: var(--halfText);
       border-style: groove;
       border-width: 1px;
     }
 
     /* Hide checkbox list from toolbar, since it can't be handled by ao3 */
-    [aria-label="Check list"] {
+    [aria-label='Check list'] {
       display: none;
     }
   }
@@ -61,7 +61,10 @@
   }
 }
 
-.debug,
+.debug {
+  border: 2px solid red;
+}
+
 /* .hidden is already included on ao3, and it applies even when creator's style is on */
 .hidden {
   display: none;

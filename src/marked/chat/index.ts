@@ -1,16 +1,19 @@
-import type { TokenizerAndRendererExtension } from "marked";
-import { convertExtension } from "../helpers";
-import { message } from "./message";
-import { chatMeta } from "./metadata";
-import { who } from "./who";
-import { react } from "./reaction";
-import { chat } from "./chat";
+import type { MarkedExtension } from 'marked';
 
-export const chatExtensions: TokenizerAndRendererExtension[] = [
-  message,
-  who,
-  convertExtension(react),
-  // we only want to detect chatMeta in certain circumstances
-  { name: chatMeta.type, renderer: convertExtension(chatMeta).renderer },
-  convertExtension(chat),
-];
+import { convertExtension } from '../helpers';
+import { chat } from './chat';
+import { message } from './message';
+import { chatMeta, metadataHook } from './metadata';
+import { react } from './reaction';
+import { who } from './who';
+
+export const chatExtension: MarkedExtension = {
+  extensions: [
+    message,
+    who,
+    convertExtension(react),
+    chatMeta,
+    convertExtension(chat),
+  ],
+  hooks: metadataHook,
+};

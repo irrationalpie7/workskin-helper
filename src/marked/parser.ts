@@ -1,8 +1,8 @@
-import { Marked } from "marked";
-import { markedEmoji } from "marked-emoji";
+import { Marked } from 'marked';
+import { markedEmoji } from 'marked-emoji';
 
-import { emojiOptions } from "./emoji";
-import { markedExtensions, markedOptions } from "./config";
+import { markedExtensions, markedOptions } from './config';
+import { emojiOptions } from './emoji';
 
 /* see https://marked.js.org/using_pro#extensions */
 let parser: Marked<string, string> | undefined;
@@ -22,7 +22,7 @@ function setUpParser(): Marked<string, string> {
 
 export async function parse(text: string): Promise<string> {
   const p = setUpParser().parse(text);
-  if (typeof p === "string") {
+  if (typeof p === 'string') {
     return p;
   }
   return p;

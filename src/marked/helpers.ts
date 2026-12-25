@@ -5,28 +5,35 @@ import type {
   Tokens,
   RendererExtension,
   TokenizerExtension,
-} from "marked";
+} from 'marked';
 
 export interface TypedToken<T extends string = string> {
-  type: T;
+  readonly type: T;
   raw: string;
   tokens?: Token[];
 }
 
 /**
- * Configuration for an extension which can construct and/or
- * render a token of type T.
+ * Configuration for an extension which can construct and/or render a
+ * token of type T.
  */
 export interface MarkedExtension<
   Type extends string,
   T extends TypedToken<Type> = TypedToken<Type>,
 > {
-  type: Type;
-  level: "block" | "inline";
-  start: (src: string) => number | void;
-  tokenizer: (src: string, lexer: Lexer, tokens: Token[]) => T | undefined;
-  renderer: (token: T, parser: Parser) => string | false | undefined;
-  childTokens?: string[];
+  readonly type: Type;
+  readonly level: 'block' | 'inline';
+  readonly start: (src: string) => number | void;
+  readonly tokenizer: (
+    src: string,
+    lexer: Lexer,
+    tokens: Token[],
+  ) => T | undefined;
+  readonly renderer: (
+    token: T,
+    parser: Parser,
+  ) => string | false | undefined;
+  readonly childTokens?: readonly string[];
 }
 
 export function convertExtension<
@@ -53,24 +60,12 @@ export function convertExtension<
       }
       return renderer(token as T, this.parser);
     },
-    childTokens,
+    childTokens: childTokens ? [...childTokens] : undefined,
   };
 }
 
 export function peekPara(src: string): string {
   return src.split(/\n\s*\n/, 1)[0]!;
-}
-
-export function captureSkip(
-  src: string,
-  tokens: Token[],
-  raw = src.split("\n", 1)[0],
-): string {
-  if (!raw) {
-    return src;
-  }
-  tokens.push({ type: "skip", raw });
-  return src.substring(raw.length);
 }
 
 /** Capture as many spaces as possible, ending in a newline */
@@ -80,7 +75,7 @@ export function captureSpace(src: string, tokens: Token[]): string {
     return src;
   }
   const space: Tokens.Space = {
-    type: "space",
+    type: 'space',
     raw: spaceMatch[0],
   };
   tokens.push(space);
@@ -88,56 +83,64 @@ export function captureSpace(src: string, tokens: Token[]): string {
 }
 
 export const skip: RendererExtension = {
-  name: "skip",
-  renderer: () => "",
+  name: 'skip',
+  renderer: () => '',
 };
 
 export const raw: RendererExtension = {
-  name: "raw",
+  name: 'raw',
   renderer: (token) => token.raw,
 };
 
-export interface Tag extends TypedToken<"genericTag"> {
+export const rawText: RendererExtension = {
+  name: 'rawText',
+  renderer: (token) => token.text ?? '',
+};
+
+export interface Tag extends TypedToken<'genericTag'> {
   /* tagToken must be able to tell whether `tag` is an inline element */
-  tag: "p" | "div" | "span" | "h3";
+  readonly tag: 'p' | 'div' | 'span' | 'h3';
   /* whether the tag's tokens should be parsed as inline or block tokens */
-  inline: boolean;
-  class?: string;
+  readonly inlineContents: boolean;
+  readonly class?: string;
 }
 
 export function tagToken(token: Partial<Tag>): Tag {
   return {
     ...token,
-    tag: token.tag ?? "div",
-    raw: token.raw ?? "",
+    tag: token.tag ?? 'div',
+    raw: token.raw ?? '',
     tokens: token.tokens ?? [],
-    type: "genericTag",
-    inline: token.tag === "span" || token.tag === "h3",
+    type: 'genericTag',
+    inlineContents: token.tag !== 'div',
   };
 }
 
 export const genericTag: RendererExtension = {
-  name: "genericTag",
-  renderer(token) {
-    const className = token.class ? ` class="${token.class}"` : "";
-    return `<${token.tag}${className}>${token.inline ? this.parser.parseInline(token.tokens ?? []) : this.parser.parse(token.tokens ?? [])}</${token.tag}>`;
+  name: 'genericTag',
+  renderer(t) {
+    const token = t as Tag;
+    const className = token.class ? ` class="${token.class}"` : '';
+    return `<${token.tag}${className}>${token.inlineContents ? this.parser.parseInline(token.tokens ?? []) : this.parser.parse(token.tokens ?? [])}</${token.tag}>`;
   },
 };
 
 export function printToken(token: Token | undefined): string {
   if (!token) {
-    return "`undefined {}`";
+    return '`undefined {}`';
   }
   const type = token.type.substring(0, 4);
   // @ts-expect-error Token.Br doesn't have tokens
   const tokens: Token[] = token.tokens ?? [];
 
-  if ((tokens ?? []).length > 0) {
-    return `${type} { rawLength: ${token.raw.length}, tokens: [${(tokens ?? [])
+  if (tokens.length > 0) {
+    return `${type} { rawLength: ${token.raw.length}, tokens: [${(
+      tokens ?? []
+    )
       .map((t: Token) => t.type)
-      .join(", ")}] }`;
+      .join(', ')}] }`;
   }
-  const rawIsh = token.raw.trim().replaceAll("\n", " / ");
+  const rawIsh = token.raw.trim().replaceAll('\n', ' / ');
   const truncAmt = 20;
   const trunc =
     rawIsh.length < truncAmt + 3

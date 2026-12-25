@@ -1,8 +1,8 @@
-import type { MarkedExtension, TypedToken } from "../helpers";
+import type { MarkedExtension, TypedToken } from '../helpers';
 
-export const react: MarkedExtension<"react"> = {
-  type: "react",
-  level: "inline",
+export const react: MarkedExtension<'react'> = {
+  type: 'react',
+  level: 'inline',
   start: (src: string) => src.match(/\[[^\]]+ react\]/i)?.index,
   tokenizer: (src, lexer) => {
     const match = src.match(/^\[([^\]]+) react\]/i);
@@ -11,8 +11,8 @@ export const react: MarkedExtension<"react"> = {
     if (!match || !raw || !inner) {
       return undefined;
     }
-    const token: TypedToken<"react"> = {
-      type: "react",
+    const token: TypedToken<'react'> = {
+      type: 'react',
       raw,
       tokens: [],
     };

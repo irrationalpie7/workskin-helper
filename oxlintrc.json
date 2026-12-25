@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
+  "plugins": ["react", "typescript", "oxc", "vitest", "jsx-a11y"],
   "rules": {
     "react/rules-of-hooks": "error",
     "react/only-export-components": [
@@ -8,6 +8,12 @@
       {
         "allowConstantExport": true
       }
-    ]
+    ],
+    "no-unused-vars": "error"
+  },
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error",
+    "pedantic": "warn"
   }
 }

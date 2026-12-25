@@ -2,7 +2,7 @@ import {
   convertExtension,
   type MarkedExtension,
   type TypedToken,
-} from "../helpers";
+} from '../helpers';
 
 // FIXME: look up whether there's already some extension that helps with setting image attributes? Then we wouldn't have to special-case image support.
 // alternatively, do inline parsing on image text, use marked to convert that to html,
@@ -11,7 +11,7 @@ import {
 const mdImageRegex = /!\[[^\][]+\]\([^)]*\)/;
 const htmlImageRegex = /<img( [^>]*)\/>/;
 
-export interface Image extends TypedToken<"img"> {
+export interface Image extends TypedToken<'img'> {
   attributes: {
     src: string;
     alt: string;
@@ -23,11 +23,11 @@ export interface Image extends TypedToken<"img"> {
 /**
  * Convert html image to Image node.
  *
- * Note: there are more complicated ways to represent an image
- * in html, but let's assume we don't have to deal with that.
+ * Note: there are more complicated ways to represent an image in
+ * html, but let's assume we don't have to deal with that.
  *
- * @param src text to convert
- * @returns converted image node, if possible
+ * @param src Text to convert
+ * @returns Converted image node, if possible
  */
 function fromHtml(src: string): Image | undefined {
   const htmlImageRegex = /^<img(\s+[a-z]+=".*?")*\s*\/>/;
@@ -36,16 +36,16 @@ function fromHtml(src: string): Image | undefined {
     return undefined;
   }
   const image: Image = {
-    type: "img",
+    type: 'img',
     raw: match[0],
-    attributes: { src: "", alt: "" },
+    attributes: { src: '', alt: '' },
   };
   let attrIndex = 1;
   while (match[attrIndex]) {
     // [a-z]+="..."
     const attribute = match[attrIndex]!;
     attrIndex++;
-    const eqIndex = attribute.indexOf("=");
+    const eqIndex = attribute.indexOf('=');
     if (eqIndex < 1) {
       // This should never happen, but if it does, skip
       continue;
@@ -61,11 +61,13 @@ function fromHtml(src: string): Image | undefined {
 /**
  * Convert markdown image to Image node.
  *
- * Note: there are more complicated ways to represent an image
- * in markdown, but let's assume we don't have to deal with that.
+ * Note: there are more complicated ways to represent an image in
+ * markdown, but let's assume we don't have to deal with that.
  *
- * @param src text to convert
- * @returns converted Image node, if possible
+ * TODO: reuse marked's image parsing somehow?
+ *
+ * @param src Text to convert
+ * @returns Converted Image node, if possible
  */
 function fromMarkdown(src: string): Image | undefined {
   const mdImageRegex = /^!\[([^\][]+)\]\(([^)]*)( ".*?")?\)/;
@@ -74,7 +76,7 @@ function fromMarkdown(src: string): Image | undefined {
     return undefined;
   }
   return {
-    type: "img",
+    type: 'img',
     raw: match[0],
     attributes: {
       alt: match[1]!,
@@ -88,9 +90,9 @@ export function parseImage(src: string) {
   return fromMarkdown(src) || fromHtml(src);
 }
 
-const image: MarkedExtension<"img", Image> = {
-  type: "img",
-  level: "inline",
+const image: MarkedExtension<'img', Image> = {
+  type: 'img',
+  level: 'inline',
   start: (src: string) => {
     const mdIndex = src.match(mdImageRegex)?.index;
     const htmlIndex = src.match(htmlImageRegex)?.index;
@@ -106,8 +108,10 @@ const image: MarkedExtension<"img", Image> = {
   renderer: (token) =>
     `<img ${Object.entries(token.attributes)
       // Trim undefined attributes
-      .map(([attr, value]) => (value === undefined ? "" : `${attr}="${value}"`))
-      .join(" ")} />`,
+      .map(([attr, value]) =>
+        value === undefined ? '' : `${attr}="${value}"`,
+      )
+      .join(' ')} />`,
 };
 
 export const imageExtension = convertExtension(image);

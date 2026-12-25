@@ -1,24 +1,25 @@
-import DOMPurify from "dompurify";
-import { Instructions } from "./site/Instructions";
-import exampleMd from "./assets/example.md?raw";
-import { parse } from "./marked/parser";
-import "./style.css";
-import supercilousImg from "./assets/supercilious-wide.jpg";
-import { Editor } from "./site/Editor";
-import { useEffect, useState } from "react";
-import { Workskin } from "./site/Workskin";
+import { useState } from 'react';
+
+import exampleMd from './assets/example.md?raw';
+import supercilousImg from './assets/supercilious-wide.jpg';
+
+import './style.css';
+import { Editor } from './site/Editor';
+import { Instructions } from './site/Instructions';
+import { useSanitized } from './site/useSanitized';
+import { Workskin } from './site/Workskin';
 
 export function App() {
   const [markdown, setMarkdown] = useState<string>(exampleMd);
-  const [fancy, setFancy] = useState<string>("");
-
-  useEffect(() => {
-    parse(markdown).then((md) => setFancy(DOMPurify.sanitize(md)));
-  }, [markdown]);
+  const sanitized = useSanitized(markdown);
 
   return (
     <>
-      <img src={supercilousImg} width="170" alt="A supercilious cat" />
+      <img
+        src={supercilousImg}
+        width="170"
+        alt="A supercilious cat"
+      />
       <h1>Workskin helper</h1>
       <Instructions />
       <Editor
@@ -26,7 +27,7 @@ export function App() {
           setMarkdown(markdown);
         }}
       />
-      <Workskin html={fancy} />
+      <Workskin html={sanitized} />
     </>
   );
 }

@@ -1,69 +1,54 @@
-import type { Token, Tokens, Lexer } from "marked";
-import { captureBlock, possibleTag } from "../customBlockHelpers";
+import type { Token, Tokens } from 'marked';
+
+import { captureBlock, possibleTag } from '../customBlockHelpers';
 import {
   peekPara,
   captureSpace,
   type MarkedExtension,
   type TypedToken,
   tagToken,
-} from "../helpers";
-import type { Message } from "./message.ts";
-import { type Metadata, chatMeta } from "./metadata";
-import type { Who } from "./who";
-import { parseImage, type Image } from "../img/image.ts";
+} from '../helpers';
+import { parseImage, type Image } from '../img/image.ts';
+import type { Message } from './message.ts';
+import {
+  type Metadata,
+  lookUpOrSetAlias,
+  parseMetadata,
+} from './metadata';
 
-function lookUpOrSetAlias(
-  metadata: Metadata,
-  alias: string,
-  lexer: Lexer,
-): Who {
-  if (metadata.alias[alias]) {
-    return metadata.alias[alias];
-  }
-  const normAlias = Object.keys(metadata.alias).find(
-    (k) => k.toLocaleLowerCase() === alias.toLocaleLowerCase(),
-  );
-  if (normAlias && metadata.alias[normAlias]) {
-    return { ...metadata.alias[normAlias] };
-  }
-
-  // Create missing alias
-  const token: Who = {
-    raw: alias,
-    type: "who",
-    tokens: [],
-  };
-  lexer.inline(token.raw, token.tokens);
-  metadata.alias[alias] = token;
-  return token;
+interface Chat extends TypedToken<'chat'> {
+  readonly metadata: Metadata;
+  readonly tokens: Token[];
+  readonly header: Tokens.Heading;
 }
 
-interface Chat extends TypedToken<"chat"> {
-  metadata: Metadata;
-  tokens: Token[];
-  header: Tokens.Heading;
+interface RawWho {
+  readonly who: string;
+  readonly replyId: string | undefined;
+  readonly raw: string;
 }
 
-const captureMessageWho = (
-  line: string,
-): { who: string; replyId: string | undefined; raw: string } => {
+const captureMessageWho = (line: string): RawWho => {
   // who[id]:
   const whoMatch = line.match(
     /^((?<who>[^:]*?)(\[(?<replyId>.*?)])?:)?(\s*\n)?/,
   );
   if (!whoMatch) {
-    return { who: "", replyId: undefined, raw: "" };
+    return { who: '', replyId: undefined, raw: '' };
   }
-  const who = whoMatch?.groups?.who ?? "";
+  const who = whoMatch?.groups?.who ?? '';
   const replyId = whoMatch?.groups?.replyId;
-  const raw = whoMatch?.[0] ?? "";
+  const raw = whoMatch?.[0] ?? '';
   if (replyId) {
     return { who, replyId, raw };
   }
   // who: (no [id])
-  if (/https?$/.test(who) && line.substring(raw.length).startsWith("//")) {
+  if (
+    /https?$/.test(who) &&
+    line.substring(raw.length).startsWith('//')
+  ) {
     // https://... should not be treated as 'sent by' the character 'http'
-    return { who: "", replyId: undefined, raw: "" };
+    return { who: '', replyId: undefined, raw: '' };
   }
   return { who, replyId, raw };
 };
@@ -80,7 +65,9 @@ const getRawMessageText = (remainder: string, src: string) => {
 };
 
 /**
- * Capture html or md image, if any, including any extra spacing before the image
+ * Capture html or md image, if any, including any extra spacing
+ * before the image
+ *
  * @param text
  * @returns
  */
@@ -94,17 +81,19 @@ const captureImage = (text: string): Image | undefined => {
   }
   // FIXME: adjust this potentially? mainly we want to make
   // sure CSS overrides it, this is just the no-CSS backup
-  image.attributes["width"] = "225";
-  image.attributes["height"] = undefined;
+  image.attributes['width'] = '225';
+  image.attributes['height'] = undefined;
   // Now that we've incorporated the space text, if any, we can forget about it
   image.raw = `${space}${image.raw}`;
   return image;
 };
 
 /**
- * Detect the chat's messages (info lines are treated as messages sent by "info" alias for now)
+ * Detect the chat's messages (info lines are treated as messages sent
+ * by "info" alias for now)
  *
- * @returns updated `src` string, and boolean `done` (true if the chat has been fully parsed)
+ * @returns Updated `src` string, and boolean `done` (true if the chat
+ *   has been fully parsed)
  */
 const captureMessage = ({
   src,
@@ -131,15 +120,15 @@ const captureMessage = ({
   // who[id]:
   const { who, replyId, raw: rawWhoInfo } = captureMessageWho(l);
   const image = captureImage(l.substring(rawWhoInfo.length));
-  const rawImage = image?.raw ?? "";
+  const rawImage = image?.raw ?? '';
   const preLength = rawWhoInfo.length + rawImage.length;
   const messageText = getRawMessageText(
     l.substring(preLength),
     src.substring(preLength),
   );
 
-  const message: Omit<Message, "who"> = {
-    type: "message",
+  const message: Omit<Message, 'who'> = {
+    type: 'message',
     rawWho: who,
     replyId,
     rawMessage: messageText,
@@ -161,16 +150,20 @@ const captureMessage = ({
   return { done: false, src };
 };
 
-const tokenizer: MarkedExtension<"chat", Chat>["tokenizer"] = (src, lexer) => {
+const tokenizer: MarkedExtension<'chat', Chat>['tokenizer'] = (
+  src,
+  lexer,
+) => {
   // extract header
   const headerMatch = src.match(/^(#+) (.*?)\n/);
   if (!headerMatch) {
     return;
   }
   const header: Tokens.Heading = {
-    type: "heading",
+    type: 'heading',
     raw: headerMatch[0],
     // FIXME: max, or some other function? maybe walk the chats later to ensure validity?
+    // The more I think about this, the more I'm thinking we go back to just a regular paragraph, no header :/
     depth: Math.max(headerMatch[1]?.length ?? 1, 3),
     text: headerMatch[2]!,
     tokens: [],
@@ -178,44 +171,38 @@ const tokenizer: MarkedExtension<"chat", Chat>["tokenizer"] = (src, lexer) => {
   lexer.inline(header.text, header.tokens);
   src = src.substring(header.raw.length);
 
-  const chat: Chat = {
-    type: "chat",
-    raw: src,
-    tokens: [],
-    // We'll set the metadata and messages later
-    metadata: undefined as unknown as Metadata,
-    header,
-  };
-  src = captureSpace(src, chat.tokens);
+  const chatTokens: Token[] = [];
+  src = captureSpace(src, chatTokens);
 
   // extract metadata
-  const metaIndex = chatMeta.start(src);
-  if (metaIndex !== 0) {
-    // unable to find metadata, so return.
-    // FIXME: allow re-using metadata from other (same-name?) chat?
-    return;
-  }
-  const metadataToken = chatMeta.tokenizer(src, lexer, chat.tokens);
+  const metadataToken = parseMetadata(header.raw.trim(), src, lexer);
   if (!metadataToken) {
     // really REALLY couldn't find metadata
     return;
   }
-  chat.tokens.push(metadataToken);
-  chat.metadata = metadataToken.metadata;
+  chatTokens.push(metadataToken);
+  const chat: Chat = {
+    type: 'chat',
+    raw: src,
+    tokens: chatTokens,
+    // We'll set the metadata and messages later
+    metadata: metadataToken.metadata,
+    header,
+  };
   src = src.substring(metadataToken.raw.length);
-  src = captureSpace(src, chat.tokens);
+  src = captureSpace(src, chatTokens);
 
   // Detect the chat's messages (info lines are treated as messages sent by "info" alias for now)
   while (src.trim()) {
-    const result = captureMessage({ src, tokens: chat.tokens });
+    const result = captureMessage({ src, tokens: chatTokens });
     if (result.done) {
       break;
     }
     src = result.src;
   }
 
-  const messages = chat.tokens.filter(
-    (t): t is Message => t.type === "message",
+  const messages = chatTokens.filter(
+    (t): t is Message => t.type === 'message',
   );
   if (messages.length === 0) {
     // No senders, so none skipped
@@ -224,10 +211,14 @@ const tokenizer: MarkedExtension<"chat", Chat>["tokenizer"] = (src, lexer) => {
   // Fill in skipped senders
   /** The previous sender */
   let prevAlias: string | undefined = undefined;
-  /** The previous id, if it was for a message which shouldn't have an id */
+  /**
+   * The previous id, if it was for a message which shouldn't have an
+   * id
+   */
   let prevReplyId: string | undefined = undefined;
   for (const message of messages) {
-    const alias: string = message.rawWho || prevAlias || "_**MISSING SENDER**_";
+    const alias: string =
+      message.rawWho || prevAlias || '_**MISSING SENDER**_';
     // Make `newSender` accurate (ignored for 'info')
     message.newSender = alias !== prevAlias;
     prevAlias = alias;
@@ -253,8 +244,9 @@ const tokenizer: MarkedExtension<"chat", Chat>["tokenizer"] = (src, lexer) => {
     messages.filter((m) => !!m.replyId).map((m) => [m.replyId!, m]),
   );
   for (const message of messages) {
-    if (message.replyId && message.replyId.startsWith("reply-")) {
-      const reply = messagesById[message.replyId.substring("reply-".length)];
+    if (message.replyId && message.replyId.startsWith('reply-')) {
+      const reply =
+        messagesById[message.replyId.substring('reply-'.length)];
       // If reply is undefined at this point, that means there's an invalid replyId
       if (!reply) {
         continue;
@@ -266,31 +258,34 @@ const tokenizer: MarkedExtension<"chat", Chat>["tokenizer"] = (src, lexer) => {
         tokens: [],
       };
       // queue reply for parsing
-      lexer.blockTokens(message.reply.rawMessage, message.reply.tokens);
+      lexer.blockTokens(
+        message.reply.rawMessage,
+        message.reply.tokens,
+      );
     }
   }
   // skip messages with only "who" info
-  chat.tokens
-    .filter((t) => t.type === "message" && !t.rawMessage.trim())
-    .forEach((t) => (t.type = "skip"));
-  chat.raw = chat.header.raw + chat.tokens.map((t) => t.raw).join("");
+  chatTokens
+    .filter((t) => t.type === 'message' && !t.rawMessage.trim())
+    .forEach((t) => (t.type = 'skip'));
+  chat.raw = chat.header.raw + chatTokens.map((t) => t.raw).join('');
   return chat;
 };
 
-export const chat: MarkedExtension<"chat", Chat> = {
-  type: "chat",
-  level: "block",
+export const chat: MarkedExtension<'chat', Chat> = {
+  type: 'chat',
+  level: 'block',
   // header followed by metadata block:
   start: (src) => src.match(/#+ .+?\n(\s*\n)(meta|pov):/gi)?.index,
   tokenizer,
   renderer: (token, parser) => {
     // FIXME: allow & fix different heading levels
     const header = tagToken({
-      tag: "h3",
-      class: "phoneheader",
+      tag: 'h3',
+      class: 'phoneheader',
       tokens: [
         {
-          type: "raw",
+          type: 'raw',
           raw: '<span class="hiddeninfo">Chat with: </span>',
         },
         ...token.header.tokens,
