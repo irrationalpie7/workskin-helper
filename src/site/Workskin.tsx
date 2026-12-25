@@ -1,5 +1,6 @@
-import { ExportButton } from "./ExportButton";
-import "./texting.css";
+import { ExportButton } from './ExportButton';
+
+import './texting.css';
 
 export const Workskin = ({ html }: { html: string }) => {
   return (

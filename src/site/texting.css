@@ -4,12 +4,12 @@
   }
 
   /* Set alt text, for shame! */
-  img:is([alt=""], :not([alt])) {
+  img:is([alt=''], :not([alt])) {
     outline: 5px dotted red;
   }
-  .pov:has(img:is([alt=""], :not([alt])))::after,
-  .non-pov:has(img:is([alt=""], :not([alt])))::after {
-    content: "TODO: missing image alt text. Add a 1-2 sentence description of what this image represents, for non-sighted users or as a stand-in if the link to the image breaks.";
+  .pov:has(img:is([alt=''], :not([alt])))::after,
+  .non-pov:has(img:is([alt=''], :not([alt])))::after {
+    content: 'TODO: missing image alt text. Add a 1-2 sentence description of what this image represents, for non-sighted users or as a stand-in if the link to the image breaks.';
     font-weight: bold;
     text-align: center;
     outline: 5px dotted red;
@@ -24,7 +24,7 @@
     width: 300px;
     max-width: 100%;
     box-sizing: border-box;
-    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
     margin-inline: auto;
     margin-block: 1rem;
     border: 2px ridge #aaa;
@@ -38,7 +38,7 @@
 
     /* Respecify font family for phoneheader since h3/h4 normally has its own special rules */
     .phoneheader {
-      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
       font-size: 1.2rem;
       box-sizing: border-box;
       border-bottom: 2px ridge #b2b2b2;
@@ -185,7 +185,7 @@
           -webkit-box-orient: vertical;
         }
         .triple-dots::after {
-          content: "...";
+          content: '...';
         }
 
         p {

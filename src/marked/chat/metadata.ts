@@ -14,6 +14,7 @@ type ChatType = (typeof groupTypes)[number];
 
 const validGroupTypesSet = new Set<string>(groupTypes);
 
+// oxlint-disable-next-line no-unused-vars
 function debug(m: Metadata | undefined): string {
   if (m === undefined) {
     return 'undefined';

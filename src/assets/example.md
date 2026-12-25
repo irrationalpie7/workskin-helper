@@ -37,7 +37,7 @@ Whoops this is what happens when there's no sender for the message
 
 [/screenshot]
 
-b: Now *that's* what I call rad (yay italics in messages no longer borked 🎉)
+b: Now _that's_ what I call rad (yay italics in messages no longer borked 🎉)
 
 ::) and I can also double-text, with an emoticon
 

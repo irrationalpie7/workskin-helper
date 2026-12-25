@@ -1,10 +1,10 @@
-name: "Deploy Website"
+name: 'Deploy Website'
 # From: https://typescript.tv/hands-on/deploy-your-typescript-website-on-github-pages/
 
 # Trigger Configuration
 on:
   push:
-    branches: ["main"]
+    branches: ['main']
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -13,24 +13,24 @@ concurrency:
 jobs:
   # Build Job
   build:
-    name: "Build"
+    name: 'Build'
     runs-on: ubuntu-latest
     steps:
-      - name: "Checkout Code"
+      - name: 'Checkout Code'
         uses: actions/checkout@v5
-      - name: "Setup Node"
+      - name: 'Setup Node'
         uses: actions/setup-node@v6
         with:
-          node-version: "22"
-      - name: "Build Website"
+          node-version: '22'
+      - name: 'Build Website'
         run: npm ci && npm run build
-      - name: "Upload artifact"
+      - name: 'Upload artifact'
         uses: actions/upload-pages-artifact@v4
         with:
           path: ./dist
   # Deploy Job
   deploy:
-    name: "Deploy"
+    name: 'Deploy'
     needs: build
     permissions:
       pages: write
@@ -40,6 +40,6 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: "Deploy to GitHub Pages"
+      - name: 'Deploy to GitHub Pages'
         id: deployment
         uses: actions/deploy-pages@v4

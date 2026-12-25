@@ -1,3 +1,4 @@
+import { languages } from '@codemirror/language-data';
 import {
   MDXEditor,
   type MDXEditorMethods,
@@ -26,15 +27,14 @@ import {
   imagePlugin,
   linkDialogPlugin,
   Separator,
-} from "@mdxeditor/editor";
-import { headingsPlugin } from "@mdxeditor/editor";
-import { languages } from "@codemirror/language-data";
+} from '@mdxeditor/editor';
+import { headingsPlugin } from '@mdxeditor/editor';
 
-import "@mdxeditor/editor/style.css";
-import { useEffect, useRef, useState } from "react";
-import exampleMd from "../assets/example.md?raw";
-import { PreviewButton } from "./PreviewButton";
+import '@mdxeditor/editor/style.css';
+import { useEffect, useRef, useState } from 'react';
 
+import exampleMd from '../assets/example.md?raw';
+import { PreviewButton } from './PreviewButton';
 
 export function Editor({
   formatPreview,
@@ -45,21 +45,21 @@ export function Editor({
 
   // Sync editor color scheme to prefers-color-scheme
   const [schemeClassName, setSchemeClassName] = useState<string>(
-    window.matchMedia("(prefers-color-scheme: dark)").matches
-      ? "dark-theme"
-      : "",
+    window.matchMedia('(prefers-color-scheme: dark)').matches
+      ? 'dark-theme'
+      : '',
   );
   useEffect(() => {
     const handleSchemeChange = (e: MediaQueryListEvent) => {
-      setSchemeClassName(e.matches ? "dark-theme" : "");
+      setSchemeClassName(e.matches ? 'dark-theme' : '');
     };
     window
-      .matchMedia("(prefers-color-scheme: dark)")
-      .addEventListener("change", handleSchemeChange);
+      .matchMedia('(prefers-color-scheme: dark)')
+      .addEventListener('change', handleSchemeChange);
     return () => {
       window
-        .matchMedia("(prefers-color-scheme: dark)")
-        .removeEventListener("change", handleSchemeChange);
+        .matchMedia('(prefers-color-scheme: dark)')
+        .removeEventListener('change', handleSchemeChange);
     };
   });
 
@@ -67,11 +67,11 @@ export function Editor({
     <MDXEditor
       ref={ref}
       markdown={exampleMd}
-      toMarkdownOptions={{ rule: "-" }}
+      toMarkdownOptions={{ rule: '-' }}
       className={schemeClassName}
       plugins={[
         toolbarPlugin({
-          toolbarClassName: "my-classname",
+          toolbarClassName: 'my-classname',
           toolbarContents: () => (
             <>
               <PreviewButton
@@ -108,7 +108,11 @@ export function Editor({
         tablePlugin(),
         codeBlockPlugin({
           codeBlockEditorDescriptors: [
-            { priority: -10, match: () => true, Editor: CodeMirrorEditor },
+            {
+              priority: -10,
+              match: () => true,
+              Editor: CodeMirrorEditor,
+            },
           ],
         }),
         // TODO: possibly the chat metadata block could be interpreted as code block in a particular custom language?

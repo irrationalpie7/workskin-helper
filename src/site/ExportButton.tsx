@@ -4,8 +4,7 @@ export const ExportButton = ({ html }: { html: string }) => {
       onClick={() => {
         // console.log(html);
         navigator.clipboard.writeText(html);
-      }}
-    >
+      }}>
       Export html (copy to clipboard)
     </button>
   );

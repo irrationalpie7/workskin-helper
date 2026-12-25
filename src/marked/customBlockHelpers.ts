@@ -1,4 +1,8 @@
-import type { Token, Lexer, TokenizerAndRendererExtension } from "marked";
+import type {
+  Token,
+  Lexer,
+  TokenizerAndRendererExtension,
+} from 'marked';
 
 export interface RawBlock {
   attributes: Record<string, string>;
@@ -7,9 +11,14 @@ export interface RawBlock {
 }
 
 /* [chat pov="alias1" alias1="Name 1"] ... [/chat] */
-export function captureBlock(tag: string, src: string): RawBlock | null {
+export function captureBlock(
+  tag: string,
+  src: string,
+): RawBlock | null {
   if (!isValid(tag)) {
-    console.log(`Attempted to construct match for invalid tag: ${tag}`);
+    console.log(
+      `Attempted to construct match for invalid tag: ${tag}`,
+    );
     return null;
   }
   // Opening tag, with non-greedy attributes
@@ -22,7 +31,11 @@ export function captureBlock(tag: string, src: string): RawBlock | null {
 
   const openingRegex = new RegExp(`\\[${tag}(|( .*?))\\]`);
   const endingRegex = new RegExp(`\\[/${tag}\\]`);
-  function rawLength(src: string, offset: number, numOpen: number): number {
+  function rawLength(
+    src: string,
+    offset: number,
+    numOpen: number,
+  ): number {
     const remainder = src.slice(offset);
     const nextStart = remainder.match(openingRegex);
     const nextStartOffset =
@@ -31,7 +44,9 @@ export function captureBlock(tag: string, src: string): RawBlock | null {
         : offset + nextStart.index + nextStart[0].length;
     const end = remainder.match(endingRegex);
     const nextEndOffset =
-      end?.index === undefined ? -1 : offset + end.index + end[0].length;
+      end?.index === undefined
+        ? -1
+        : offset + end.index + end[0].length;
     if (nextEndOffset < 0) {
       console.log(`missing end tag! ([/${tag}])`);
       return -1;
@@ -51,7 +66,10 @@ export function captureBlock(tag: string, src: string): RawBlock | null {
   return {
     attributes,
     rawText: src.slice(0, rawTextLength),
-    innerText: src.slice(openTag.length, rawTextLength - tag.length - 3),
+    innerText: src.slice(
+      openTag.length,
+      rawTextLength - tag.length - 3,
+    ),
   };
 }
 
@@ -90,17 +108,21 @@ interface CustomBlockOptions {
 export function customBlock({
   blockName,
   lex,
-  renderWrapper = { start: `<div class="${blockName}">`, end: "</div>" },
+  renderWrapper = {
+    start: `<div class="${blockName}">`,
+    end: '</div>',
+  },
 }: CustomBlockOptions): TokenizerAndRendererExtension {
   if (!isValid(blockName)) {
     throw new Error(`Invalid block name: ${blockName}`);
   }
   return {
     name: blockName,
-    level: "block",
+    level: 'block',
     start(src: string) {
       // oxlint-disable-next-line no-useless-escape
-      return src.match(new RegExp(`\\[${blockName}[ \]]`, "i"))?.index;
+      return src.match(new RegExp(`\\[${blockName}[ \]]`, 'i'))
+        ?.index;
     },
     tokenizer(src: string) {
       const rawBlock = captureBlock(blockName, src);
