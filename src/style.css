@@ -79,3 +79,11 @@ blockquote {
   font-size: 100%;
   margin: 0.643em;
 }
+
+/* Images that don't load get a red outline. */
+img {
+  box-shadow:
+    inset 2px 2px red,
+    inset -2px -2px red;
+  display: inline-block;
+}
