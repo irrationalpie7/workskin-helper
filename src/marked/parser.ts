@@ -3,6 +3,7 @@ import { markedEmoji } from 'marked-emoji';
 
 import { markedExtensions, markedOptions } from './config';
 import { emojiOptions } from './emoji';
+import { markedSmartypantsLite } from './smarty';
 
 /* see https://marked.js.org/using_pro#extensions */
 let parser: Marked<string, string> | undefined;
@@ -15,6 +16,7 @@ function setUpParser(): Marked<string, string> {
 
   marker.use(markedEmoji(emojiOptions));
   marker.use(...markedExtensions);
+  marker.use(markedSmartypantsLite());
 
   parser = marker;
   return marker;

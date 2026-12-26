@@ -97,15 +97,22 @@ export const rawText: RendererExtension = {
   renderer: (token) => token.text ?? '',
 };
 
-export interface Tag extends TypedToken<'genericTag'> {
+type SupportedTags = 'p' | 'div' | 'span' | 'h3';
+
+export interface Tag<
+  T extends SupportedTags,
+> extends TypedToken<'genericTag'> {
   /* tagToken must be able to tell whether `tag` is an inline element */
-  readonly tag: 'p' | 'div' | 'span' | 'h3';
+  readonly tag: T;
   /* whether the tag's tokens should be parsed as inline or block tokens */
   readonly inlineContents: boolean;
   readonly class?: string;
+  readonly attributes: Record<string, string>;
 }
 
-export function tagToken(token: Partial<Tag>): Tag {
+export function tagToken<T extends SupportedTags>(
+  token: Partial<Tag<T>> & Pick<Tag<T>, 'tag'>,
+): Tag<T> {
   return {
     ...token,
     tag: token.tag ?? 'div',
@@ -113,15 +120,33 @@ export function tagToken(token: Partial<Tag>): Tag {
     tokens: token.tokens ?? [],
     type: 'genericTag',
     inlineContents: token.tag !== 'div',
+    attributes: token.attributes ?? {},
   };
 }
 
 export const genericTag: RendererExtension = {
   name: 'genericTag',
   renderer(t) {
-    const token = t as Tag;
-    const className = token.class ? ` class="${token.class}"` : '';
-    return `<${token.tag}${className}>${token.inlineContents ? this.parser.parseInline(token.tokens ?? []) : this.parser.parse(token.tokens ?? [])}</${token.tag}>`;
+    const token = t as Tag<SupportedTags>;
+    if (token.class) {
+      token.attributes['class'] = token.class;
+    }
+    const attributes = Object.entries(token.attributes)
+      .filter(
+        ([attr, value]) =>
+          // a-z or -
+          attr.match(/^[a-z-]+$/) &&
+          value !== undefined &&
+          value !== 'false' &&
+          // No quotes or newlines
+          value.match(/^[^"\n]*$/),
+      )
+      .map(([attr, value]) =>
+        value === 'true' ? attr : `${attr}="${value}"`,
+      )
+      .join(' ');
+    const spacer = attributes ? ' ' : '';
+    return `<${token.tag}${spacer}${attributes}>${token.inlineContents ? this.parser.parseInline(token.tokens ?? []) : this.parser.parse(token.tokens ?? [])}</${token.tag}>`;
   },
 };
 

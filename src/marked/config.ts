@@ -3,17 +3,15 @@ import { type MarkedExtension } from 'marked';
 import { chatExtension } from './chat';
 import { customBlock } from './customBlockHelpers';
 import { genericTag, raw, skip, rawText } from './helpers';
-import { imageExtension } from './img/image';
 
 export const markedOptions = {
+  // TODO: still not sure what 'silent' does
   silent: true,
   extensions: [
     skip,
     raw,
     genericTag,
     rawText,
-    // Override default image extension so that we can change img attributes
-    imageExtension,
     customBlock({
       blockName: 'screenshot',
       renderWrapper: {

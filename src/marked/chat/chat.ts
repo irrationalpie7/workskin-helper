@@ -1,4 +1,4 @@
-import type { Token, Tokens } from 'marked';
+import { type Token, type Tokens } from 'marked';
 
 import { captureBlock, possibleTag } from '../customBlockHelpers';
 import {
@@ -7,8 +7,9 @@ import {
   type MarkedExtension,
   type TypedToken,
   tagToken,
+  type Tag,
 } from '../helpers';
-import { parseImage, type Image } from '../img/image.ts';
+import { peekImage } from '../img/image.ts';
 import type { Message } from './message.ts';
 import {
   type Metadata,
@@ -71,20 +72,22 @@ const getRawMessageText = (remainder: string, src: string) => {
  * @param text
  * @returns
  */
-const captureImage = (text: string): Image | undefined => {
+const captureImage = (text: string): Tag<'span'> | undefined => {
   // message-pre-processing
-  const space = text.match(/^\s*/)![0];
-  const maybeImage = text.substring(space.length);
-  const image = parseImage(maybeImage);
-  if (!image) {
+  const rawImage = peekImage(text);
+  if (!rawImage) {
     return;
   }
-  // FIXME: adjust this potentially? mainly we want to make
-  // sure CSS overrides it, this is just the no-CSS backup
-  image.attributes['width'] = '225';
-  image.attributes['height'] = undefined;
-  // Now that we've incorporated the space text, if any, we can forget about it
-  image.raw = `${space}${image.raw}`;
+  const image = tagToken({
+    tag: 'span',
+    raw: rawImage,
+    class: 'texting-image',
+    tokens: [],
+    // FIXME: adjust this potentially? mainly we want to make
+    // sure CSS overrides it, this is just the no-CSS backup
+    attributes: { width: '225' },
+    // FIXME: not sure how to encode "remove the height I mean it"?
+  });
   return image;
 };
 
@@ -168,7 +171,7 @@ const tokenizer: MarkedExtension<'chat', Chat>['tokenizer'] = (
     text: headerMatch[2]!,
     tokens: [],
   };
-  lexer.inline(header.text, header.tokens);
+  lexer.inlineTokens(header.text, header.tokens);
   src = src.substring(header.raw.length);
 
   const chatTokens: Token[] = [];
@@ -238,6 +241,9 @@ const tokenizer: MarkedExtension<'chat', Chat>['tokenizer'] = (
       prevReplyId = message.replyId;
       message.replyId = undefined;
     }
+    if (message.image?.raw) {
+      lexer.inlineTokens(message.image.raw, message.image.tokens);
+    }
   }
   // Now that "who" exists, set up replies:
   const messagesById = Object.fromEntries(
@@ -266,7 +272,9 @@ const tokenizer: MarkedExtension<'chat', Chat>['tokenizer'] = (
   }
   // skip messages with only "who" info
   chatTokens
-    .filter((t) => t.type === 'message' && !t.rawMessage.trim())
+    .filter(
+      (t) => t.type === 'message' && !t.rawMessage.trim() && !t.image,
+    )
     .forEach((t) => (t.type = 'skip'));
   chat.raw = chat.header.raw + chatTokens.map((t) => t.raw).join('');
   return chat;

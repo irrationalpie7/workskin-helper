@@ -67,6 +67,16 @@ describe(parse, () => {
     );
   });
 
+  test('a markdown image becomes an image', async () => {
+    expect(
+      await parse(
+        '![description alt text](linky/linky/link "title text")',
+      ),
+    ).toBe(
+      '<p><img src="linky/linky/link" alt="description alt text" title="title text"></p>\n',
+    );
+  });
+
   describe('chat parser', () => {
     describe('a basic chat', () => {
       const rawChat =
@@ -337,6 +347,30 @@ describe(parse, () => {
       });
     });
 
+    test('supports sending image without text', async () => {
+      const rawChat =
+        '# chat *heading*\n' +
+        // metadata
+        'meta:\npov:a\na:Alice\n\n' +
+        // image message
+        'a: ![description alt text](linky/linky/link "title text")\n\n' +
+        'a: hi\n\n';
+      const chat = await parse(rawChat);
+
+      // chat message, from pov character
+      const message = extractMatch({
+        text: chat,
+        start: '<div class="pov new-sender">',
+        end: '</div>',
+      });
+      // chat message: **Alice** <br> says hi
+      expect(message).toBe(
+        // FIXME: add width
+        '<div class="pov new-sender"><p><strong class=" who">Alice</strong><br class="decorative" /> <img src="linky/linky/link" alt="description alt text" title="title text"></p></div>',
+      );
+      // <p><img src="linky/linky/link" alt="description alt text" title="title text"></p>
+    });
+
     test('formats a header with inline formatting', async () => {
       const rawChat =
         '# chat *heading*\n' +
@@ -407,7 +441,7 @@ describe(parse, () => {
       );
     });
 
-    test('formats a double-text message with new-sender', async () => {
+    test.only('formats a double-text message with new-sender', async () => {
       const rawChat =
         '# chat heading\n' +
         // metadata

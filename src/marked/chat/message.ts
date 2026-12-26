@@ -1,7 +1,6 @@
 import type { RendererExtension, Token } from 'marked';
 
 import { type Tag, type TypedToken, tagToken } from '../helpers';
-import type { Image } from '../img/image';
 import type { Who } from './who';
 
 /** A single message + its metadata */
@@ -26,8 +25,8 @@ export interface Message extends Required<TypedToken<'message'>> {
    * message (info also always counts as new)
    */
   newSender: boolean;
-  /** Sent image, if any */
-  image?: Image;
+  /** Sent image, if any (the image will be inside the span) */
+  image?: Tag<'span'>;
 }
 
 export const message: RendererExtension = {
@@ -53,6 +52,7 @@ export const message: RendererExtension = {
       if (message.image) {
         // FIXME: theoretically we can do a better structure than this?
         // Maybe even Signal-like layout where we show the image off to the right?
+        // FIXME: this is not how you compute the alt
         const imageReplacement = message.image.attributes.alt
           ? `[Image: ${message.image.attributes.alt}]`
           : `[Image]`;
@@ -70,7 +70,7 @@ export const message: RendererExtension = {
           raw: `<br class="decorative" />`,
         });
       }
-      whoTokens.push(message.image);
+      whoTokens.push(...message.image.tokens!);
     }
 
     // Figure out whether "who" should be part of an existing paragraph,
@@ -110,7 +110,7 @@ export const message: RendererExtension = {
         // because of augmentWhoPara, we know this is the <span class="text"> token
         const lastToken = whoPara.tokens![
           whoPara.tokens!.length - 1
-        ] as Tag;
+        ] as Tag<'span'>;
         lastToken.tokens!.push(
           tagToken({ tag: 'span', class: 'triple-dots' }),
         );
